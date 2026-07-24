@@ -133,6 +133,14 @@
   .mg-pills{display:flex;gap:8px;}
   .mg-pill{font-family:'Baloo 2',sans-serif;font-size:14px;border:1px solid var(--line);color:var(--muted);background:var(--card);border-radius:999px;padding:8px 18px;cursor:pointer;}
   .mg-pill.sel{border-color:var(--grass);color:#fff;background:var(--grass);}
+  .mg-pettype{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:9px 14px;margin-bottom:8px;}
+  .mg-pettype .lbl{font-weight:700;font-family:'Baloo 2',sans-serif;font-size:14.5px;color:var(--ink);}
+  .mg-stepper{display:flex;align-items:center;gap:12px;}
+  .mg-stepper button{width:26px;height:26px;border-radius:50%;border:1px solid var(--grass);background:var(--card);color:var(--grass-dark);font-size:15px;font-weight:800;cursor:pointer;line-height:1;font-family:'Nunito Sans',sans-serif;}
+  .mg-stepper button:hover:not(:disabled){background:var(--grass-soft);}
+  .mg-stepper button:disabled{opacity:.35;cursor:not-allowed;}
+  .mg-stepper .cnt{min-width:14px;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14.5px;}
+  .mg-petnote{font-size:12.5px;color:var(--muted);margin-top:4px;}
   .mg-slots{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:150px;overflow-y:auto;padding:2px;}
   .mg-slot{font-size:13px;font-weight:700;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:8px 4px;cursor:pointer;text-align:center;}
   .mg-slot.sel{background:var(--grass);color:#fff;border-color:var(--grass);}
@@ -374,13 +382,10 @@
           </div>
         </div>
         <div class="mg-field">
-          <label>Your pet</label>
-          <div class="mg-pills" id="mgPetPills">
-            <button type="button" class="mg-pill" data-pet="Dog">Dog</button>
-            <button type="button" class="mg-pill" data-pet="Cat">Cat</button>
-            <button type="button" class="mg-pill" data-pet="Other">Other</button>
-          </div>
+          <label>Your pets</label>
+          <div id="mgPetTypes"></div>
           <input id="mgPetOther" type="text" maxlength="60" placeholder="What kind of pet?" class="mg-other" style="display:none;margin-top:8px;">
+          <div class="mg-petnote" id="mgPetNote">Add at least one pet.</div>
         </div>
         <div class="mg-grid">
           <div class="mg-field">
@@ -581,8 +586,64 @@
   function validEmail(s){ return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s); }
   function validPhone(s){ var d=s.replace(/\D/g,""); return d.length>=10 && d.length<=15; }
 
-  var selPet=null, selSlot=null, selDay=null;
+  var PET_TYPES=["Dog","Cat","Other"];
+  var petCounts={Dog:0,Cat:0,Other:0};
+  var selSlot=null, selDay=null;
   var profile = null;
+
+  function totalPetCount(){ return PET_TYPES.reduce(function(s,t){return s+petCounts[t];},0); }
+  function petSummaryText(){
+    var bits=[];
+    PET_TYPES.forEach(function(t){
+      var n=petCounts[t];
+      if(n<=0) return;
+      if(t==="Other"){
+        var label=$("mgPetOther").value.trim()||"other pet";
+        bits.push(n+" "+label);
+      } else {
+        bits.push(n+" "+t+(n>1?"s":""));
+      }
+    });
+    return bits.join(", ");
+  }
+  function petTypeFields(){
+    var selectedTypes=PET_TYPES.filter(function(t){return petCounts[t]>0;});
+    if(selectedTypes.length===0) return {type:null, other:null};
+    if(selectedTypes.length===1){
+      var t=selectedTypes[0];
+      return {type:t, other: t==="Other" ? ($("mgPetOther").value.trim()||null) : null};
+    }
+    return {type:"Other", other:petSummaryText()};
+  }
+  function renderPetTypes(){
+    var g=$("mgPetTypes"); g.innerHTML="";
+    PET_TYPES.forEach(function(t){
+      var row=document.createElement("div");
+      row.className="mg-pettype";
+      row.innerHTML='<span class="lbl">'+t+'</span>'+
+        '<span class="mg-stepper">'+
+          '<button type="button" aria-label="Fewer '+t+'">&minus;</button>'+
+          '<span class="cnt">'+petCounts[t]+'</span>'+
+          '<button type="button" aria-label="More '+t+'">+</button>'+
+        '</span>';
+      var btns=row.querySelectorAll("button");
+      btns[0].disabled = petCounts[t]<=0;
+      btns[0].onclick=function(){ changePetCount(t,-1); };
+      btns[1].onclick=function(){ changePetCount(t,1); };
+      g.appendChild(row);
+    });
+    $("mgPetOther").style.display = petCounts.Other>0 ? "block" : "none";
+    var n=totalPetCount();
+    $("mgPetNote").textContent = n===0 ? "Add at least one pet." : (n+(n===1?" pet":" pets")+" total.");
+  }
+  function changePetCount(t,delta){
+    var v=petCounts[t]+delta;
+    if(v<0) v=0;
+    if(v>9) v=9;
+    petCounts[t]=v;
+    renderPetTypes();
+    validate();
+  }
 
   // ----- signed in state (session is shared with the booking page) -----
   function applyAuthUI(){
@@ -668,19 +729,12 @@
   daySel.onchange=function(){ selDay=daySel.value; loadSlots(); };
   loadSlots();
 
-  Array.prototype.forEach.call(document.querySelectorAll("#mgPetPills .mg-pill"),function(p){
-    p.onclick=function(){
-      selPet=p.getAttribute("data-pet");
-      Array.prototype.forEach.call(document.querySelectorAll("#mgPetPills .mg-pill"),function(x){x.classList.remove("sel");});
-      p.classList.add("sel");
-      $("mgPetOther").style.display = (selPet==="Other") ? "block" : "none";
-      validate();
-    };
-  });
+  renderPetTypes();
+  $("mgPetOther").addEventListener("input", function(){ renderPetTypes(); validate(); });
 
   function validate(){
     var name=$("mgName").value.trim();
-    var petOk = selPet && (selPet!=="Other" || $("mgPetOther").value.trim().length>=2);
+    var petOk = totalPetCount()>0 && (petCounts.Other===0 || $("mgPetOther").value.trim().length>=2);
     var addrOk = $("mgStreet").value.trim().length>=3 && $("mgCity").value.trim().length>=2;
     $("mgBtn").disabled = !(name.length>=2 && validEmail($("mgEmail").value.trim())
                             && validPhone($("mgPhone").value.trim()) && addrOk && petOk && selSlot!==null);
@@ -692,12 +746,14 @@
     $("mgErr").style.display="none";
     var name=$("mgName").value.trim();
     var em=$("mgEmail").value.trim(), phone=$("mgPhone").value.trim();
+    var ptf=petTypeFields();
+    var comments = totalPetCount()>1 ? ("Pets: "+petSummaryText()+".") : null;
     rpc("create_request",{
       p_service:"Meet and Greet",
-      p_pet_type:selPet,
-      p_pet_type_other:(selPet==="Other")?$("mgPetOther").value.trim():null,
+      p_pet_type:ptf.type,
+      p_pet_type_other:ptf.other,
       p_pet_weight:null, p_medications:null, p_spayed:null, p_visits_per_day:null,
-      p_owner:name, p_email:em, p_phone:phone, p_comments:null,
+      p_owner:name, p_email:em, p_phone:phone, p_comments:comments,
       p_utm:getUtm(),
       p_street:$("mgStreet").value.trim(), p_city:$("mgCity").value.trim(),
       p_visits:[{day:selDay, slot:selSlot}]

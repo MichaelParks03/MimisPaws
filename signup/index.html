@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Book with Mimi's Paws</title>
+<meta name="description" content="Request a meet and greet, pet walk, or pet visit with Megan. Pick your days and times, and hear back to confirm.">
+<meta name="theme-color" content="#FBF3E2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234C7A52'/%3E%3Cg fill='%23FBF3E2'%3E%3Ccircle cx='22' cy='24' r='5'/%3E%3Ccircle cx='42' cy='24' r='5'/%3E%3Ccircle cx='16' cy='36' r='4.5'/%3E%3Ccircle cx='48' cy='36' r='4.5'/%3E%3Cellipse cx='32' cy='42' rx='11' ry='8.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E2; --card:#FFFDF7; --ink:#2E2A1F; --muted:#8A7F6E; --line:#E8DCC4;
+    --grass:#4C7A52; --grass-dark:#3D6342; --grass-soft:#E4EEE2;
+    --gold:#E8A83C; --gold-soft:#FBEBC9; --leather:#8B6B4A; --err:#B4574E; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:900px;margin:0 auto;padding:0 24px;}
+  #svcSection,#petSection,#visitSection,#detailSection,#authSection{scroll-margin-top:74px;}
+
+  header{background:var(--cream);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;}
+  .brand .mark{width:38px;height:38px;border-radius:50%;background:var(--grass);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .brand .mark svg{width:20px;height:20px;}
+  .brand .name{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;color:var(--ink);}
+  .headright{display:flex;align-items:center;gap:14px;}
+  .homelink{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;background:none;border:none;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
+  .homelink:hover{color:var(--ink);}
+  .whoami{font-size:13px;color:var(--grass-dark);font-weight:700;}
+
+  .hero{padding:38px 0 12px;}
+  .kicker{font-weight:800;color:var(--leather);text-transform:uppercase;letter-spacing:0.1em;font-size:12.5px;margin-bottom:12px;}
+  h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(28px,4.5vw,42px);color:var(--ink);}
+  .hero p{color:var(--muted);font-size:16.5px;margin-top:10px;max-width:560px;}
+
+  .steplabel{display:flex;align-items:center;gap:10px;margin:34px 0 16px;}
+  .steplabel .n{background:var(--grass);color:#fff;width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Baloo 2',sans-serif;font-size:14px;flex:0 0 auto;}
+  .steplabel .t{font-family:'Baloo 2',sans-serif;font-size:19px;color:var(--ink);}
+
+  .services{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;}
+  .svc{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;cursor:pointer;text-align:left;transition:.15s;}
+  .svc:hover{border-color:var(--grass);}
+  .svc:focus-visible{outline:2px solid var(--grass);outline-offset:2px;}
+  .svc.sel{border-color:var(--grass);background:var(--grass-soft);}
+  .svc .name{font-family:'Baloo 2',sans-serif;font-size:18px;color:var(--ink);}
+  .svc .desc{color:var(--muted);font-size:13.5px;margin-top:6px;}
+  .svc .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--leather);background:var(--gold-soft);border-radius:999px;padding:2px 9px;margin-bottom:8px;}
+
+  .mgnote{background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:15px 17px;margin-top:14px;font-size:14px;color:var(--ink);display:none;}
+  .mgnote b{font-family:'Baloo 2',sans-serif;}
+  .mgnote .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap;}
+  .mgnote button{font-family:'Baloo 2',sans-serif;font-size:13.5px;border-radius:999px;padding:8px 15px;cursor:pointer;}
+  .mgnote .swap{background:var(--grass);color:#fff;border:none;}
+  .mgnote .stay{background:none;border:1px solid var(--leather);color:var(--leather);}
+
+  .pills{display:flex;gap:8px;flex-wrap:wrap;}
+  .pill{font-family:'Baloo 2',sans-serif;font-size:14px;border:1px solid var(--line);color:var(--muted);background:var(--card);border-radius:999px;padding:8px 18px;cursor:pointer;}
+  .pill.sel{border-color:var(--grass);color:#fff;background:var(--grass);}
+
+  .days{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;}
+  .day{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 16px;cursor:pointer;text-align:center;transition:.12s;min-width:78px;position:relative;}
+  .day:hover{border-color:var(--grass);}
+  .day:focus-visible{outline:2px solid var(--grass);outline-offset:2px;}
+  .day .dw{font-size:11px;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);font-weight:700;}
+  .day .dn{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:17px;margin-top:3px;color:var(--ink);}
+  .day.sel{border-color:var(--grass);background:var(--grass);}
+  .day.sel .dw,.day.sel .dn{color:#fff;}
+  .day.full{opacity:.4;cursor:not-allowed;}
+  .day .cnt{position:absolute;top:-7px;right:-7px;background:var(--gold);color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+
+  .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
+  .slot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 6px;cursor:pointer;text-align:center;font-weight:700;color:var(--ink);font-size:13.5px;transition:.12s;}
+  .slot:hover:not(:disabled){border-color:var(--grass);}
+  .slot.sel{border-color:var(--grass);background:var(--grass);color:#fff;}
+  .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through;}
+  .loading{font-size:13.5px;color:var(--muted);padding:10px 2px;}
+
+  .basket{margin-top:18px;}
+  .basket .none{font-size:13.5px;color:var(--muted);}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;}
+  .chip{display:flex;align-items:center;gap:8px;background:var(--grass-soft);border:1px solid var(--grass);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;font-weight:700;color:var(--grass-dark);}
+  .chip button{background:var(--grass);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;line-height:1;}
+
+  .form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;max-width:460px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--ink);}
+  .field input,.field textarea,.field select{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);}
+  .field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--grass);outline-offset:1px;border-color:var(--grass);}
+  .fieldnote{font-size:12.5px;color:var(--muted);margin-top:5px;}
+  .charcount{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;}
+  .summary{font-size:14px;color:var(--muted);margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line);}
+  .summary b{color:var(--ink);}
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;background:var(--grass);color:#fff;border:none;border-radius:999px;padding:13px 20px;cursor:pointer;width:100%;transition:.15s;}
+  .btn:hover{background:var(--grass-dark);}
+  .btn:disabled{background:#D9D0BC;cursor:not-allowed;}
+  .btn.ghost{background:none;border:1px solid var(--grass);color:var(--grass-dark);}
+  .btn.ghost:hover{background:var(--grass-soft);}
+  .hint{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center;}
+  .errmsg{color:var(--err);font-size:13px;margin-top:8px;text-align:center;display:none;font-weight:700;}
+
+  .confirm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;max-width:460px;text-align:center;}
+  .confirm .check{width:52px;height:52px;border-radius:50%;background:var(--grass);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
+  .confirm h3{font-family:'Baloo 2',sans-serif;font-size:23px;color:var(--ink);}
+  .confirm .details{font-size:14px;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:15px;margin:16px 0;text-align:left;line-height:1.9;}
+  .confirm .note{color:var(--muted);font-size:13.5px;margin-top:6px;}
+  .link{background:none;border:none;color:var(--grass);font-weight:700;font-size:14px;cursor:pointer;text-decoration:underline;font-family:'Nunito Sans',sans-serif;}
+
+  .auth{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;max-width:420px;margin:24px auto;}
+  .authtabs{display:flex;gap:8px;margin-bottom:18px;}
+  .authtab{flex:1;font-family:'Baloo 2',sans-serif;font-size:14.5px;border:1px solid var(--line);color:var(--muted);background:var(--card);border-radius:999px;padding:9px 0;cursor:pointer;}
+  .authtab.active{border-color:var(--grass);color:var(--grass-dark);background:var(--grass-soft);}
+  .guestline{text-align:center;margin-top:16px;font-size:13.5px;color:var(--muted);}
+
+  .modal-bg{position:fixed;inset:0;background:rgba(46,42,31,0.45);display:none;align-items:center;justify-content:center;z-index:60;padding:20px;}
+  .modal{background:var(--card);border-radius:var(--radius);padding:28px;max-width:400px;width:100%;text-align:center;border:1px solid var(--line);}
+  .modal h3{font-family:'Baloo 2',sans-serif;font-size:20px;}
+  .modal p{color:var(--muted);font-size:14px;margin:10px 0 16px;}
+
+  .guestprompt{background:var(--grass-soft);border:1px solid var(--grass);border-radius:14px;padding:12px 16px;margin-top:26px;font-size:14px;color:var(--grass-dark);}
+  .hidden{display:none;}
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
+  footer p{font-size:11px;color:#C9BC9C;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;}
+
+  @media(max-width:720px){ .services{grid-template-columns:1fr;} }
+  @media(max-width:640px){ .slots{grid-template-columns:repeat(3,1fr);} }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="#FBF3E2"><circle cx="8" cy="7" r="2.1"/><circle cx="16" cy="7" r="2.1"/><circle cx="4.5" cy="12.5" r="1.9"/><circle cx="19.5" cy="12.5" r="1.9"/><ellipse cx="12" cy="16" rx="4.4" ry="3.4"/></svg></span>
+      <span class="name">Mimi's Paws</span>
+    </a>
+    <div class="headright">
+      <span class="whoami hidden" id="whoami"></span>
+      <button class="homelink hidden" id="signOutBtn">Sign out</button>
+      <button class="homelink" id="signInLink">Sign in</button>
+      <a class="homelink" href="/">&larr; Back to site</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero" id="heroSection">
+    <div class="kicker">Booking</div>
+    <h1>Let's set something up.</h1>
+    <p>Pick a service, tell us about your pet, and choose the days and 30 minute times that work for you. Megan confirms every request personally.</p>
+  </section>
+
+  <!-- Sign in / create account -->
+  <section id="authSection" class="hidden">
+    <div class="auth">
+      <div class="authtabs">
+        <button class="authtab active" id="tabSignIn">Sign in</button>
+        <button class="authtab" id="tabSignUp">Create account</button>
+      </div>
+
+      <div id="signInPane">
+        <div class="field">
+          <label for="siUser">Username</label>
+          <input id="siUser" type="text" autocomplete="username" maxlength="24">
+        </div>
+        <div class="field">
+          <label for="siPass">Password</label>
+          <input id="siPass" type="password" autocomplete="current-password">
+        </div>
+        <button class="btn" id="siBtn">Sign in</button>
+        <p class="errmsg" id="siErr"></p>
+      </div>
+
+      <div id="signUpPane" class="hidden">
+        <div class="field">
+          <label for="suUser">Username</label>
+          <input id="suUser" type="text" autocomplete="username" maxlength="24">
+          <div class="fieldnote">3 to 24 letters, numbers, or underscores. This is what you sign in with.</div>
+        </div>
+        <div class="field">
+          <label for="suName">Your name</label>
+          <input id="suName" type="text" autocomplete="name" maxlength="80">
+        </div>
+        <div class="field">
+          <label for="suEmail">Email</label>
+          <input id="suEmail" type="email" autocomplete="email" maxlength="120">
+          <div class="fieldnote">Used to sign you in behind the scenes and recover your account.</div>
+        </div>
+        <div class="field">
+          <label for="suPhone">Phone number</label>
+          <input id="suPhone" type="tel" autocomplete="tel" maxlength="20">
+        </div>
+        <div class="field">
+          <label for="suPass">Password</label>
+          <input id="suPass" type="password" autocomplete="new-password">
+          <div class="fieldnote">At least 8 characters.</div>
+        </div>
+        <button class="btn" id="suBtn">Create account</button>
+        <p class="errmsg" id="suErr"></p>
+      </div>
+
+      <div class="guestline">Just booking a meet and greet? <button class="link" id="guestBtn">Continue without an account</button></div>
+    </div>
+  </section>
+
+  <!-- Booking flow -->
+  <div id="bookingFlow">
+
+    <section id="svcSection">
+      <div class="guestprompt" id="guestPrompt">
+        Already have an account? <button class="link" id="promptSignIn">Sign in</button> to skip filling this out, or keep going as a guest.
+      </div>
+      <div class="steplabel"><span class="n">1</span><span class="t">Pick a service</span></div>
+      <div class="services" id="svcGrid"></div>
+      <div class="mgnote" id="mgNote">
+        <b>Heads up:</b> a meet and greet comes before the first regular visit, so Megan can meet you and your pet first. If you have already done one, Megan will mark it on her end and this note goes away.
+        <div class="row">
+          <button class="swap" id="mgSwap">Book a Meet and Greet instead</button>
+          <button class="stay" id="mgStay">Continue anyway</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="petSection" class="hidden">
+      <div class="steplabel"><span class="n">2</span><span class="t">Tell us about you and your pet</span></div>
+      <div class="form" style="max-width:560px;">
+        <div class="field">
+          <label for="fName">Your name</label>
+          <input id="fName" type="text" maxlength="80" autocomplete="name">
+        </div>
+        <div class="field">
+          <label for="fEmail">Email</label>
+          <input id="fEmail" type="email" maxlength="120" autocomplete="email">
+          <div class="errmsg" id="emailHint" style="text-align:left;">That does not look like an email address yet.</div>
+        </div>
+        <div class="field">
+          <label for="fPhone">Phone number</label>
+          <input id="fPhone" type="tel" maxlength="25" autocomplete="tel" placeholder="817-555-0134">
+          <div class="errmsg" id="phoneHint" style="text-align:left;">That does not look like a phone number yet.</div>
+        </div>
+        <div class="field">
+          <label for="fStreet">Street address</label>
+          <input id="fStreet" type="text" maxlength="120" autocomplete="street-address" placeholder="123 Oak St">
+        </div>
+        <div class="field">
+          <label for="fCity">City</label>
+          <input id="fCity" type="text" maxlength="80" autocomplete="address-level2">
+        </div>
+        <div class="fieldnote" style="margin:-4px 0 18px;">Megan needs your contact info to confirm, and your address so she knows where your pet is.</div>
+
+        <div class="field">
+          <label>Pet type</label>
+          <div class="pills" id="petPills">
+            <button type="button" class="pill" data-v="Dog">Dog</button>
+            <button type="button" class="pill" data-v="Cat">Cat</button>
+            <button type="button" class="pill" data-v="Other">Other</button>
+          </div>
+          <input id="petOther" type="text" maxlength="60" placeholder="What kind of pet?" style="display:none;margin-top:10px;width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);">
+        </div>
+        <div class="field">
+          <label for="petWeight">Weight in pounds (optional)</label>
+          <input id="petWeight" type="number" step="0.001" min="0.001" max="999.999" inputmode="decimal" placeholder="12.5">
+        </div>
+        <div class="field">
+          <label>Spayed or neutered?</label>
+          <div class="pills" id="spayPills">
+            <button type="button" class="pill" data-v="Yes">Yes</button>
+            <button type="button" class="pill" data-v="No">No</button>
+            <button type="button" class="pill" data-v="Not sure">Not sure</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="petMeds">Medications or health notes (optional)</label>
+          <input id="petMeds" type="text" maxlength="200" placeholder="None">
+        </div>
+        <button class="btn" id="petNextBtn" disabled>Next: pick days and times</button>
+      </div>
+    </section>
+
+    <section id="visitSection" class="hidden">
+      <div class="steplabel"><span class="n">3</span><span class="t">Pick your days and times</span></div>
+      <p style="color:var(--muted);font-size:14px;margin-bottom:14px;" id="visitHelp">Every walk and visit is 30 minutes. Tap a day, then tap every time you want. You can add times across as many days as you need.</p>
+      <div class="days" id="dayGrid"></div>
+      <div id="slotArea">
+        <div class="loading hidden" id="slotLoading">Checking open times...</div>
+        <div class="slots" id="slotGrid"></div>
+      </div>
+      <div class="basket">
+        <div class="steplabel" style="margin:22px 0 10px;"><span class="n">&#10003;</span><span class="t">Your picks</span></div>
+        <div class="none" id="basketNone">Nothing yet. Tap times above to add them.</div>
+        <div class="chips" id="basketChips"></div>
+        <div style="max-width:460px;margin-top:16px;">
+          <button class="btn" id="visitNextBtn" disabled>Next: your details</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="detailSection" class="hidden">
+      <div class="steplabel"><span class="n">4</span><span class="t">Review and send</span></div>
+      <div class="form">
+        <div class="summary" id="formSummary"></div>
+        <div class="field">
+          <label for="fNote">Is there anything else you think we should know?</label>
+          <textarea id="fNote" rows="3" maxlength="300"></textarea>
+          <div class="charcount"><span id="noteCount">0</span>/300</div>
+        </div>
+        <button class="btn" id="bookBtn" disabled>Send request</button>
+        <p class="hint">Megan confirms every request herself. Nothing is charged online.</p>
+        <p class="errmsg" id="bookErr"></p>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Confirmation -->
+  <section id="confirmSection" class="hidden">
+    <div class="confirm">
+      <div class="check">&#10003;</div>
+      <h3>Request sent!</h3>
+      <div class="details" id="confirmDetails"></div>
+      <p class="note">Megan will reach out at the contact you gave to confirm.</p>
+      <p style="margin-top:14px;"><button class="link" id="bookAnother">Book something else</button></p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Account promo for guests -->
+<div class="modal-bg" id="acctModal">
+  <div class="modal">
+    <h3>Save your info for next time?</h3>
+    <p>A free account remembers your pet's details, fills the form for you, and keeps your visits in one place under a username you pick.</p>
+    <button class="btn" id="acctYes">Create a free account</button>
+    <p style="margin-top:12px;"><button class="link" id="acctNo">No thanks</button></p>
+  </div>
+</div>
+
+<footer><div class="wrap"><p>Mimi's Paws &middot; Booking request system</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://vzigvpfyzztumwhniwmo.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_eoHJr5OnvbulZxPGU_KXoA_i2HNNW5s";
+  // ----- utm capture (first party cookie, shared across pages) -----
+  var UTM_KEYS = ["utm_source","utm_medium","utm_campaign","utm_term","utm_content","utm_id"];
+  (function(){
+    var q = new URLSearchParams(location.search);
+    var found = {};
+    UTM_KEYS.forEach(function(k){
+      var v = q.get(k);
+      if(v && v.trim()) found[k] = v.trim().slice(0, 120);
+    });
+    if(Object.keys(found).length){
+      document.cookie = "mp_utm=" + encodeURIComponent(JSON.stringify(found)) +
+        "; path=/; max-age=7776000; SameSite=Lax; Secure";
+    }
+  })();
+  function getUtm(){
+    var m = document.cookie.match(/(?:^|; )mp_utm=([^;]*)/);
+    if(!m) return null;
+    try {
+      var o = JSON.parse(decodeURIComponent(m[1]));
+      var out = {};
+      UTM_KEYS.forEach(function(k){ if(typeof o[k] === "string" && o[k]) out[k] = o[k]; });
+      return Object.keys(out).length ? out : null;
+    } catch(e){ return null; }
+  }
+
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+      storage: window.localStorage,
+      storageKey: "mimispaws-auth"
+    }
+  });
+
+  var $ = function(id){ return document.getElementById(id); };
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function rpc(name, args){
+    return db.rpc(name, args || {}).then(function(res){
+      if(res.error){ var e = new Error(res.error.message || "request failed"); throw e; }
+      return res.data;
+    });
+  }
+
+  function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+  function toISO(y,m,d){ return y + "-" + pad2(m+1) + "-" + pad2(d); }
+  function todayISO(){ var t = new Date(); return toISO(t.getFullYear(), t.getMonth(), t.getDate()); }
+  function addDaysISO(iso, n){
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return toISO(d.getFullYear(), d.getMonth(), d.getDate());
+  }
+  function dayRelLabel(iso){
+    var diff = Math.round((new Date(iso+"T00:00:00") - new Date(todayISO()+"T00:00:00")) / 86400000);
+    if(diff === 0) return "Today";
+    if(diff === 1) return "Tomorrow";
+    return new Date(iso+"T00:00:00").toLocaleDateString([], {weekday:"short"});
+  }
+  function dayDateLabel(iso){ return new Date(iso+"T00:00:00").toLocaleDateString([], {month:"short", day:"numeric"}); }
+  function fmtFull(iso){ return dayRelLabel(iso) + ", " + dayDateLabel(iso); }
+  function fmtSlot(m){
+    var h = Math.floor(m/60), mm = m % 60;
+    var ap = h >= 12 ? "PM" : "AM";
+    var hh = h % 12; if(hh === 0) hh = 12;
+    return hh + ":" + pad2(mm) + " " + ap;
+  }
+  // ----- state -----
+  var params = new URLSearchParams(location.search);
+  var session = null;      // supabase auth session
+  var profile = null;      // customers row, null if guest or unregistered
+  var selSvc = null;
+  var pet = { type:null, other:"", weight:"", spayed:null, meds:"" };
+  var viewDay = null;                 // day whose slots are on screen
+  var picks = {};                     // { "2026-07-25": Set-like {600:true} }
+  var takenCache = {};                // day -> {slot:true}
+  var mgDismissed = false;
+
+  var SERVICES = [
+    {id:"meet",  name:"Meet and Greet", tag:"Start here", desc:"A free 30 minute hello so Megan can meet you and your pet before regular visits start."},
+    {id:"walk",  name:"Pet Walking",    tag:"30 minutes", desc:"A real 30 minute walk around the neighborhood at your pet's pace."},
+    {id:"visit", name:"Pet Visit",      tag:"30 minutes", desc:"A friendly 30 minute check in at home with fresh water, a potty break, and playtime."}
+  ];
+
+  // ----- auth -----
+  function setAuthUI(){
+    var signedIn = !!session;
+    $("whoami").classList.toggle("hidden", !(signedIn && profile));
+    if(signedIn && profile) $("whoami").textContent = "Hi, " + (profile.display_name || profile.username);
+    $("signOutBtn").classList.toggle("hidden", !signedIn);
+    $("signInLink").classList.toggle("hidden", signedIn);
+    $("guestPrompt").style.display = signedIn ? "none" : "block";
+  }
+
+  function loadProfile(){
+    if(!session){ profile = null; return Promise.resolve(null); }
+    return rpc("get_my_profile").then(function(rows){
+      profile = (rows && rows.length) ? rows[0] : null;
+      return profile;
+    }).catch(function(){ profile = null; return null; });
+  }
+
+  function prefillFromProfile(){
+    if(!profile) return;
+    if(!$("fName").value) $("fName").value = profile.display_name || "";
+    if(!$("fEmail").value) $("fEmail").value = profile.email || "";
+    if(!$("fPhone").value) $("fPhone").value = profile.phone || "";
+    rpc("get_my_latest_intake").then(function(rows){
+      if(!rows || !rows.length) return;
+      var r = rows[0];
+      if(r.pet_type && !pet.type){
+        pet.type = r.pet_type;
+        pet.other = r.pet_type_other || "";
+        Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(p){
+          p.classList.toggle("sel", p.getAttribute("data-v") === r.pet_type);
+        });
+        $("petOther").style.display = (r.pet_type === "Other") ? "block" : "none";
+        $("petOther").value = pet.other;
+      }
+      if(r.pet_weight != null && !$("petWeight").value) $("petWeight").value = parseFloat(r.pet_weight);
+      if(r.spayed_neutered && !pet.spayed){
+        pet.spayed = r.spayed_neutered;
+        Array.prototype.forEach.call(document.querySelectorAll("#spayPills .pill"), function(p){
+          p.classList.toggle("sel", p.getAttribute("data-v") === r.spayed_neutered);
+        });
+      }
+      if(r.medications && !$("petMeds").value) $("petMeds").value = r.medications;
+      if(r.owner_name && !$("fName").value) $("fName").value = r.owner_name;
+      if(r.owner_email && !$("fEmail").value) $("fEmail").value = r.owner_email;
+      if(r.owner_phone && !$("fPhone").value) $("fPhone").value = r.owner_phone;
+      if(r.street && !$("fStreet").value) $("fStreet").value = r.street;
+      if(r.city && !$("fCity").value) $("fCity").value = r.city;
+      validatePet();
+      validateDetails();
+    }).catch(function(){});
+  }
+
+  $("tabSignIn").onclick = function(){
+    $("tabSignIn").classList.add("active"); $("tabSignUp").classList.remove("active");
+    $("signInPane").classList.remove("hidden"); $("signUpPane").classList.add("hidden");
+  };
+  $("tabSignUp").onclick = function(){
+    $("tabSignUp").classList.add("active"); $("tabSignIn").classList.remove("active");
+    $("signUpPane").classList.remove("hidden"); $("signInPane").classList.add("hidden");
+  };
+
+  function showAuth(tab){
+    $("authSection").classList.remove("hidden");
+    $("bookingFlow").classList.add("hidden");
+    $("confirmSection").classList.add("hidden");
+    (tab === "signup" ? $("tabSignUp") : $("tabSignIn")).onclick();
+    window.scrollTo({top:0});
+  }
+  function showBooking(){
+    $("authSection").classList.add("hidden");
+    $("bookingFlow").classList.remove("hidden");
+    $("confirmSection").classList.add("hidden");
+  }
+
+  $("signInLink").onclick = function(){ showAuth("signin"); };
+  $("promptSignIn").onclick = function(){ showAuth("signin"); };
+  $("guestBtn").onclick = function(){ showBooking(); };
+  $("signOutBtn").onclick = function(){
+    db.auth.signOut().then(function(){ location.href = "/signup/"; });
+  };
+
+  $("siBtn").onclick = function(){
+    var u = $("siUser").value.trim(), p = $("siPass").value;
+    var err = $("siErr"); err.style.display = "none";
+    if(!u || !p){ err.textContent = "Enter your username and password."; err.style.display = "block"; return; }
+    var btn = $("siBtn"); btn.disabled = true; btn.textContent = "Signing in...";
+    rpc("lookup_login", {p_username: u}).then(function(email){
+      return db.auth.signInWithPassword({email: email, password: p});
+    }).then(function(res){
+      if(res.error) throw res.error;
+      session = res.data.session;
+      return loadProfile();
+    }).then(function(){
+      setAuthUI(); showBooking(); prefillFromProfile(); updateMgNote();
+    }).catch(function(e){
+      err.textContent = /rate limited/i.test(e.message || "") ?
+        "Too many tries from this connection. Wait a bit and try again." :
+        "That username and password did not match.";
+      err.style.display = "block";
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Sign in";
+    });
+  };
+
+  $("suBtn").onclick = function(){
+    var u = $("suUser").value.trim(), name = $("suName").value.trim(),
+        em = $("suEmail").value.trim(), ph = $("suPhone").value.trim(), pw = $("suPass").value;
+    var err = $("suErr"); err.style.display = "none";
+    function fail(m){ err.textContent = m; err.style.display = "block"; }
+    if(!/^[A-Za-z0-9_]{3,24}$/.test(u)) return fail("Username must be 3 to 24 letters, numbers, or underscores.");
+    if(name.length < 2) return fail("Enter your name.");
+    if(!/^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(em)) return fail("Enter a real email address.");
+    if(ph.replace(/\D/g,"").length < 10) return fail("Enter a phone number Megan can reach you at.");
+    if(pw.length < 8) return fail("Password needs at least 8 characters.");
+    var btn = $("suBtn"); btn.disabled = true; btn.textContent = "Creating...";
+    function done(){ btn.disabled = false; btn.textContent = "Create account"; }
+
+    var registerOnly = !!session; // retry path: already signed in, username was taken
+    var p;
+    if(registerOnly){
+      p = Promise.resolve();
+    } else {
+      p = db.auth.signUp({email: em, password: pw}).then(function(res){
+        if(res.error) throw res.error;
+        if(res.data.session){
+          session = res.data.session;
+          return;
+        }
+        // No session returned means the project asks for email confirmation.
+        // Accounts are auto confirmed in the database, so sign in directly.
+        return db.auth.signInWithPassword({email: em, password: pw}).then(function(r2){
+          if(r2.error) throw r2.error;
+          session = r2.data.session;
+        });
+      });
+    }
+
+    p.then(function(){
+      return rpc("register_customer", {p_username: u, p_display: name, p_email: em, p_phone: ph});
+    }).then(function(rows){
+      profile = rows[0];
+      setAuthUI(); showBooking(); prefillFromProfile(); updateMgNote();
+      done();
+    }).catch(function(e){
+      done();
+      var m = e.message || "";
+      if(/username taken/i.test(m)){
+        fail("That username is taken. Pick another and press Create account again.");
+      } else if(/already registered/i.test(m)){
+        loadProfile().then(function(){ setAuthUI(); showBooking(); prefillFromProfile(); updateMgNote(); });
+      } else if(/email not confirmed/i.test(m)){
+        fail("This account could not be activated. Tell Megan's site admin.");
+      } else if(/already/i.test(m) && /email|user|registered/i.test(m)){
+        fail("An account with that email already exists. Try signing in instead.");
+      } else {
+        fail(m.replace(/^.*?:\s*/, "") || "Could not create the account. Try again.");
+      }
+    });
+  };
+
+  // ----- services + meet and greet note (7.2) -----
+  function needsMgNote(){
+    if(profile && profile.meet_and_greet_completed) return false;
+    return true; // guests and new accounts both see it
+  }
+  function updateMgNote(){
+    var show = selSvc && selSvc.id !== "meet" && needsMgNote() && !mgDismissed;
+    $("mgNote").style.display = show ? "block" : "none";
+  }
+  function renderServices(){
+    var g = $("svcGrid"); g.innerHTML = "";
+    SERVICES.forEach(function(s){
+      var b = document.createElement("button");
+      b.className = "svc" + (selSvc && selSvc.id === s.id ? " sel" : "");
+      b.innerHTML = '<span class="tag">'+s.tag+'</span><div class="name">'+s.name+'</div><div class="desc">'+s.desc+'</div>';
+      b.onclick = function(){ pickService(s, true); };
+      g.appendChild(b);
+    });
+  }
+  function pickService(s, scroll){
+    var svcChanged = !selSvc || selSvc.id !== s.id;
+    selSvc = s;
+    if(svcChanged){
+      // meet and greet allows one pick only; clear picks when switching modes
+      picks = {}; renderBasket();
+    }
+    mgDismissed = false;
+    renderServices();
+    updateMgNote();
+    // the note is not blocking: step 2 opens regardless, the note sits above it
+    $("petSection").classList.remove("hidden");
+    if(scroll) $("petSection").scrollIntoView({behavior:"smooth", block:"start"});
+    if(s.id === "meet"){
+      $("visitHelp").textContent = "A meet and greet is one 30 minute time. Tap a day, then tap the time that works.";
+    } else {
+      $("visitHelp").textContent = "Every walk and visit is 30 minutes. Tap a day, then tap every time you want. You can add times across as many days as you need.";
+    }
+  }
+  $("mgSwap").onclick = function(){
+    pickService(SERVICES[0], true);
+  };
+  $("mgStay").onclick = function(){
+    mgDismissed = true; updateMgNote();
+  };
+
+  // ----- pet intake -----
+  Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(p){
+    p.onclick = function(){
+      pet.type = p.getAttribute("data-v");
+      Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(x){ x.classList.remove("sel"); });
+      p.classList.add("sel");
+      $("petOther").style.display = (pet.type === "Other") ? "block" : "none";
+      validatePet();
+    };
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#spayPills .pill"), function(p){
+    p.onclick = function(){
+      pet.spayed = p.getAttribute("data-v");
+      Array.prototype.forEach.call(document.querySelectorAll("#spayPills .pill"), function(x){ x.classList.remove("sel"); });
+      p.classList.add("sel");
+      validatePet();
+    };
+  });
+  function validEmail(s){ return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s); }
+  function validPhone(s){ var d = s.replace(/\D/g, ""); return d.length >= 10 && d.length <= 15; }
+
+  function validatePet(){
+    var name = $("fName").value.trim();
+    var em = $("fEmail").value.trim();
+    var ph = $("fPhone").value.trim();
+    var emOk = validEmail(em), phOk = validPhone(ph);
+    $("emailHint").style.display = (em.length >= 4 && !emOk) ? "block" : "none";
+    $("phoneHint").style.display = (ph.length >= 4 && !phOk) ? "block" : "none";
+    var addrOk = $("fStreet").value.trim().length >= 3 && $("fCity").value.trim().length >= 2;
+    var w = $("petWeight").value;
+    var wOk = (w === "") || (parseFloat(w) > 0 && parseFloat(w) <= 999.999);
+    var typeOk = pet.type && (pet.type !== "Other" || $("petOther").value.trim().length >= 2);
+    $("petNextBtn").disabled = !(name.length >= 2 && emOk && phOk && addrOk && typeOk && wOk);
+    validateDetails();
+  }
+  ["fName","fEmail","fPhone","fStreet","fCity","petOther","petWeight"].forEach(function(id){
+    $(id).addEventListener("input", validatePet);
+  });
+  $("petNextBtn").onclick = function(){
+    pet.other = $("petOther").value.trim();
+    pet.weight = $("petWeight").value.trim();
+    pet.meds = $("petMeds").value.trim();
+    $("visitSection").classList.remove("hidden");
+    renderDayStrip();
+    $("visitSection").scrollIntoView({behavior:"smooth", block:"start"});
+  };
+
+  // ----- visit builder (7.3) -----
+  function pickCount(day){
+    return picks[day] ? Object.keys(picks[day]).length : 0;
+  }
+  function totalPicks(){
+    var t = 0;
+    Object.keys(picks).forEach(function(d){ t += pickCount(d); });
+    return t;
+  }
+  function fetchTaken(day){
+    if(takenCache[day]) return Promise.resolve(takenCache[day]);
+    return rpc("get_taken_slots", {p_day: day}).then(function(list){
+      var set = {};
+      (list || []).forEach(function(r){
+        var v = (r !== null && typeof r === "object") ? (r.get_taken_slots != null ? r.get_taken_slots : r.slot_min) : r;
+        set[v] = true;
+      });
+      takenCache[day] = set;
+      return set;
+    }).catch(function(){ return {}; });
+  }
+  function renderDayStrip(){
+    var g = $("dayGrid"); g.innerHTML = "";
+    var iso0 = todayISO();
+    for(var i = 0; i < 14; i++){
+      (function(iso){
+        var b = document.createElement("button");
+        var isSel = viewDay === iso;
+        b.className = "day" + (isSel ? " sel" : "");
+        var cnt = pickCount(iso);
+        b.innerHTML = '<div class="dw">'+dayRelLabel(iso)+'</div><div class="dn">'+dayDateLabel(iso)+'</div>' +
+                      (cnt ? '<span class="cnt">'+cnt+'</span>' : '');
+        b.onclick = function(){ viewDay = iso; renderDayStrip(); renderSlots(); };
+        g.appendChild(b);
+      })(addDaysISO(iso0, i));
+    }
+    if(!viewDay){ viewDay = iso0; renderSlots(); renderDayStrip(); }
+  }
+  function renderSlots(){
+    var grid = $("slotGrid"); grid.innerHTML = "";
+    $("slotLoading").classList.remove("hidden");
+    var day = viewDay;
+    fetchTaken(day).then(function(taken){
+      if(day !== viewDay) return;
+      $("slotLoading").classList.add("hidden");
+      var today = todayISO();
+      var nowMin = new Date().getHours()*60 + new Date().getMinutes();
+      var any = false;
+      for(var m = 420; m <= 1140; m += 30){
+        var b = document.createElement("button");
+        b.className = "slot";
+        b.textContent = fmtSlot(m);
+        var gone = taken[m] || (day === today && m <= nowMin);
+        if(gone){
+          b.disabled = true;
+        } else {
+          any = true;
+          var mine = picks[day] && picks[day][m];
+          if(mine) b.classList.add("sel");
+          (function(mv, bt){
+            bt.onclick = function(){ toggleSlot(day, mv, bt); };
+          })(m, b);
+        }
+        grid.appendChild(b);
+      }
+      if(!any){
+        grid.innerHTML = '<div class="loading" style="grid-column:1/-1;">Nothing open this day. Try another day.</div>';
+      }
+    });
+  }
+  function toggleSlot(day, m, btn){
+    picks[day] = picks[day] || {};
+    if(picks[day][m]){
+      delete picks[day][m];
+      if(pickCount(day) === 0) delete picks[day];
+      btn.classList.remove("sel");
+    } else {
+      if(selSvc && selSvc.id === "meet" && totalPicks() >= 1){
+        // one visit only: replace the existing pick
+        picks = {};
+        Array.prototype.forEach.call($("slotGrid").children, function(c){ c.classList.remove("sel"); });
+        picks[day] = {};
+      }
+      if(totalPicks() >= 14){ return; }
+      picks[day][m] = true;
+      btn.classList.add("sel");
+    }
+    renderBasket();
+    renderDayStrip();
+  }
+  function sortedPicks(){
+    var out = [];
+    Object.keys(picks).sort().forEach(function(d){
+      Object.keys(picks[d]).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
+        out.push({day:d, slot:m});
+      });
+    });
+    return out;
+  }
+  function renderBasket(){
+    var list = sortedPicks();
+    $("basketNone").style.display = list.length ? "none" : "block";
+    var chips = $("basketChips"); chips.innerHTML = "";
+    list.forEach(function(p){
+      var c = document.createElement("span");
+      c.className = "chip";
+      c.innerHTML = escapeHtml(fmtFull(p.day) + " at " + fmtSlot(p.slot)) + ' <button aria-label="Remove">&times;</button>';
+      c.querySelector("button").onclick = function(){
+        delete picks[p.day][p.slot];
+        if(pickCount(p.day) === 0) delete picks[p.day];
+        renderBasket(); renderDayStrip();
+        if(p.day === viewDay) renderSlots();
+      };
+      chips.appendChild(c);
+    });
+    $("visitNextBtn").disabled = list.length === 0;
+    validateDetails();
+  }
+  $("visitNextBtn").onclick = function(){
+    $("detailSection").classList.remove("hidden");
+    renderSummary();
+    prefillFromProfile();
+    $("detailSection").scrollIntoView({behavior:"smooth", block:"start"});
+  };
+  function renderSummary(){
+    var list = sortedPicks();
+    var lines = list.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
+    var petTxt = pet.type === "Other" ? pet.other : pet.type;
+    $("formSummary").innerHTML =
+      "<b>" + escapeHtml(selSvc.name) + "</b> for your " + escapeHtml(petTxt || "pet") +
+      "<br>" + lines.map(escapeHtml).join("<br>");
+  }
+
+  // ----- details + submit -----
+  function validateDetails(){
+    var name = $("fName").value.trim();
+    var ok = name.length >= 2 && validEmail($("fEmail").value.trim()) && validPhone($("fPhone").value.trim())
+             && $("fStreet").value.trim().length >= 3 && $("fCity").value.trim().length >= 2;
+    $("bookBtn").disabled = !(selSvc && sortedPicks().length >= 1 && ok);
+  }
+  $("fNote").addEventListener("input", function(){
+    $("noteCount").textContent = $("fNote").value.length;
+    validateDetails();
+  });
+
+  $("bookBtn").onclick = function(){
+    var btn = $("bookBtn");
+    btn.disabled = true; btn.textContent = "Sending...";
+    $("bookErr").style.display = "none";
+    var visits = sortedPicks();
+    rpc("create_request", {
+      p_service: selSvc.name,
+      p_pet_type: pet.type,
+      p_pet_type_other: pet.type === "Other" ? pet.other : null,
+      p_pet_weight: $("petWeight").value.trim() || null,
+      p_medications: $("petMeds").value.trim() || null,
+      p_spayed: pet.spayed,
+      p_visits_per_day: null,
+      p_owner: $("fName").value.trim(),
+      p_email: $("fEmail").value.trim(),
+      p_phone: $("fPhone").value.trim(),
+      p_comments: $("fNote").value.trim() || null,
+      p_visits: visits,
+      p_utm: getUtm(),
+      p_street: $("fStreet").value.trim(),
+      p_city: $("fCity").value.trim()
+    }).then(function(rows){
+      var b = rows[0];
+      var lines = visits.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
+      $("confirmDetails").innerHTML =
+        "<b>Service</b> &nbsp;" + escapeHtml(b.service) + "<br>" +
+        "<b>Times</b> &nbsp;&nbsp;&nbsp;" + lines.map(escapeHtml).join("<br><span style='opacity:0'>_</span>") + "<br>" +
+        "<b>Ref</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#" + escapeHtml(b.ref);
+      $("bookingFlow").classList.add("hidden");
+      $("heroSection").classList.add("hidden");
+      $("confirmSection").classList.remove("hidden");
+      window.scrollTo({top:0, behavior:"smooth"});
+      if(!profile){
+        var qs = "name=" + encodeURIComponent($("fName").value.trim()) +
+                 "&email=" + encodeURIComponent($("fEmail").value.trim()) +
+                 "&phone=" + encodeURIComponent($("fPhone").value.trim());
+        $("acctYes").onclick = function(){
+          location.href = "/signup/?signup=1&" + qs;
+        };
+        $("acctModal").style.display = "flex";
+      }
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Send request";
+      var m = $("bookErr"); m.style.display = "block";
+      var msg = err.message || "";
+      if(/slot taken/i.test(msg)){
+        m.textContent = "One of your times was just taken by someone else. It has been refreshed, pick a replacement.";
+        takenCache = {}; renderSlots();
+      } else if(/rate limited/i.test(msg)){
+        m.textContent = "Too many requests from this connection. Try again in an hour.";
+      } else {
+        m.textContent = "Something went wrong. Check your info and try again.";
+      }
+    });
+  };
+
+  $("acctNo").onclick = function(){ $("acctModal").style.display = "none"; };
+  $("bookAnother").onclick = function(){ location.href = "/signup/"; };
+
+  // ----- boot -----
+  renderServices();
+
+  db.auth.getSession().then(function(res){
+    session = (res.data && res.data.session) || null;
+    return loadProfile();
+  }).then(function(){
+    setAuthUI();
+
+    if(params.get("signin") === "1" && !session){ showAuth("signin"); }
+    else if(params.get("signup") === "1" && !session){
+      showAuth("signup");
+      if(params.get("name")) $("suName").value = params.get("name");
+      if(params.get("email")) $("suEmail").value = params.get("email");
+      if(params.get("phone")) $("suPhone").value = params.get("phone");
+      if(params.get("contact")){
+        var c = params.get("contact");
+        if(c.indexOf("@") > -1) $("suEmail").value = c; else $("suPhone").value = c;
+      }
+    } else {
+      showBooking();
+    }
+
+    var svcParam = params.get("service");
+    if(svcParam){
+      var match = null;
+      SERVICES.forEach(function(s){ if(s.name.toLowerCase() === svcParam.toLowerCase()) match = s; });
+      if(match) pickService(match, false);
+    }
+    prefillFromProfile();
+  });
+
+  db.auth.onAuthStateChange(function(_ev, s){
+    session = s;
+  });
+})();
+</script>
+</body>
+</html>

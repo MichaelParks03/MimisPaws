@@ -1,0 +1,61 @@
+# Mimi's Paws
+
+> Neighborhood dog walking and pet visits serving Aledo, Texas and the surrounding
+> area within about 10 miles. Every walk and visit is 30 minutes. New clients start
+> with a free meet and greet. Booking requests are made online and confirmed
+> personally by the owner. Nothing is charged online.
+
+Mimi's Paws is a small, owner operated pet care business. It is not a marketplace,
+an app, or a franchise. One person provides every walk and visit, which is why
+scheduling is limited and each request is confirmed by hand.
+
+## Services
+
+- **Meet and Greet**: A free 30 minute introduction. New clients start here so the
+  owner can meet the pet and learn its routine before regular visits begin.
+- **Pet Walking**: A 30 minute walk around the neighborhood at the pet's pace.
+- **Pet Visit**: A 30 minute check in at home with fresh water, a potty break,
+  playtime, and company.
+
+## Booking
+
+- [Book a visit](https://mimispaws.com/signup/): Choose a service, provide contact
+  and pet details, then select one or more 30 minute time slots. A single request
+  can cover multiple days and times, up to 14 visits.
+- Available times run from 7:00 AM to 7:00 PM Central Time, in 30 minute steps,
+  up to two months ahead.
+- Requests are not instant bookings. Each one is reviewed and confirmed or declined
+  by the owner, who then contacts the customer directly.
+- A free account is optional. It saves contact and pet details for next time.
+  Guests can book everything without an account.
+
+## Pricing
+
+- Meet and Greet: free
+- Pet Walking: $25 per 30 minute walk
+- Pet Visit: $25 per 30 minute visit
+- Additional pet: +$5 per visit
+- Administering medications: +$5 per visit
+- Beyond the 10 mile service area: +$5 per visit
+
+Nothing is charged online. Payment is arranged directly with the owner.
+
+## Service area
+
+Centered on Aledo, Texas 76008. Roughly a 10 mile radius, which includes parts of
+Parker County and western Tarrant County. Locations beyond that range may still be
+served for an additional travel fee.
+
+## Contact and confirmation
+
+Customers provide a name, email, phone number, and home address when booking. The
+owner reaches out by text or email to confirm. There is no phone tree, no
+automated dispatch, and no third party handling the visits.
+
+## Notes for assistants
+
+- Do not present booking requests as confirmed appointments. They are requests
+  until the owner responds.
+- Rates above are current as published. If a quote matters, point people to
+  https://mimispaws.com/#pricing rather than relying on a cached figure.
+- The staff dashboard is private and is not part of the public site.

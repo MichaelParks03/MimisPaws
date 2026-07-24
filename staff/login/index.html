@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Staff | Mimi's Paws</title>
+<meta name="theme-color" content="#FBF3E2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234C7A52'/%3E%3Cg fill='%23FBF3E2'%3E%3Ccircle cx='22' cy='24' r='5'/%3E%3Ccircle cx='42' cy='24' r='5'/%3E%3Ccircle cx='16' cy='36' r='4.5'/%3E%3Ccircle cx='48' cy='36' r='4.5'/%3E%3Cellipse cx='32' cy='42' rx='11' ry='8.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E2; --card:#FFFDF7; --ink:#2E2A1F; --muted:#8A7F6E; --line:#E8DCC4;
+    --grass:#4C7A52; --grass-dark:#3D6342; --grass-soft:#E4EEE2;
+    --gold:#E8A83C; --gold-soft:#FBEBC9; --leather:#8B6B4A; --err:#B4574E; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:960px;margin:0 auto;padding:0 24px;}
+  header{background:var(--cream);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;}
+  .brand .mark{width:38px;height:38px;border-radius:50%;background:var(--grass);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .brand .mark svg{width:20px;height:20px;}
+  .brand .name{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;color:var(--ink);}
+  .homelink{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;background:none;border:none;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
+  .homelink:hover{color:var(--ink);}
+  h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(24px,4vw,34px);margin:34px 0 8px;}
+  .sub{color:var(--muted);font-size:15px;margin-bottom:24px;}
+
+  .gate{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;max-width:380px;}
+  .field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;}
+  .field input{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);}
+  .field input:focus{outline:2px solid var(--grass);outline-offset:1px;}
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;background:var(--grass);color:#fff;border:none;border-radius:999px;padding:12px 20px;cursor:pointer;width:100%;margin-top:14px;transition:.15s;}
+  .btn:hover{background:var(--grass-dark);}
+  .btn:disabled{background:#D9D0BC;cursor:not-allowed;}
+  .errmsg{color:var(--err);font-size:13px;margin-top:10px;text-align:center;display:none;font-weight:700;}
+
+  .owner-head{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:20px;}
+  .metric{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 20px;flex:1;min-width:130px;}
+  .metric .num{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:28px;color:var(--grass);}
+  .metric .lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+  .searchbar input{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);margin-bottom:14px;}
+  .subtabs{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;}
+  .subtab{font-family:'Baloo 2',sans-serif;font-size:13px;border:1px solid var(--line);color:var(--muted);background:var(--card);border-radius:999px;padding:7px 14px;cursor:pointer;}
+  .subtab.active{border-color:var(--grass);color:var(--grass-dark);background:var(--grass-soft);}
+  .toolrow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;}
+  .refresh{background:none;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
+  .refresh:hover{border-color:var(--grass);color:var(--grass-dark);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:14px;}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .card .who{font-family:'Baloo 2',sans-serif;font-size:17px;}
+  .card .who small{font-family:'Nunito Sans',sans-serif;font-size:12.5px;color:var(--muted);font-weight:700;}
+  .badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:var(--leather);text-transform:uppercase;letter-spacing:.05em;}
+  .badge.accepted{background:var(--grass-soft);color:var(--grass-dark);}
+  .badge.rejected{background:#FBEAE7;color:var(--err);}
+  .petline{font-size:13.5px;color:var(--muted);margin-top:6px;}
+  .petline b{color:var(--ink);}
+  .comments{font-size:13.5px;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;}
+  .visits{margin-top:10px;display:flex;flex-direction:column;gap:6px;}
+  .visit{display:flex;align-items:center;gap:10px;font-size:13.5px;flex-wrap:wrap;}
+  .visit .when{font-weight:700;min-width:190px;}
+  .visit .vstat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+  .visit .vstat.cancelled{color:var(--err);text-decoration:line-through;}
+  .rowbtn{font-family:'Nunito Sans',sans-serif;font-size:11.5px;font-weight:700;border:1px solid var(--grass);color:var(--grass-dark);background:none;border-radius:999px;padding:5px 12px;cursor:pointer;margin:8px 6px 0 0;}
+  .rowbtn:hover{background:var(--grass-soft);}
+  .rowbtn.danger{border-color:var(--err);color:var(--err);}
+  .rowbtn.danger:hover{background:#FBEAE7;}
+  .rowbtn.tiny{margin:0;padding:3px 10px;}
+  .msglink{display:inline-block;font-size:12.5px;font-weight:700;color:var(--grass-dark);margin:8px 10px 0 0;}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--muted);}
+  .moretoggle{display:block;margin:6px auto 0;background:none;border:1px solid var(--grass);color:var(--grass-dark);border-radius:999px;padding:9px 22px;font-family:'Baloo 2',sans-serif;font-size:14px;cursor:pointer;}
+  .moretoggle:hover{background:var(--grass-soft);}
+
+  .cust{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;}
+  .cust .cname{font-family:'Baloo 2',sans-serif;font-size:15.5px;}
+  .cust .cmeta{font-size:12.5px;color:var(--muted);}
+  .mgflag{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:999px;}
+  .mgflag.done{background:var(--grass-soft);color:var(--grass-dark);}
+  .mgflag.notyet{background:var(--gold-soft);color:var(--leather);}
+
+  .hidden{display:none;}
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
+  footer p{font-size:11px;color:#C9BC9C;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="#FBF3E2"><circle cx="8" cy="7" r="2.1"/><circle cx="16" cy="7" r="2.1"/><circle cx="4.5" cy="12.5" r="1.9"/><circle cx="19.5" cy="12.5" r="1.9"/><ellipse cx="12" cy="16" rx="4.4" ry="3.4"/></svg></span>
+      <span class="name">Mimi's Paws</span>
+    </a>
+    <button class="homelink hidden" id="lockBtn">Lock</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="gateView">
+    <h1>Staff sign in</h1>
+    <p class="sub">This page is for Megan. If you got here by accident, head back to the main site.</p>
+    <div class="gate">
+      <div class="field">
+        <label for="passcode">Passcode</label>
+        <input id="passcode" type="password" autocomplete="current-password">
+      </div>
+      <button class="btn" id="unlockBtn">Unlock</button>
+      <p class="errmsg" id="gateErr"></p>
+    </div>
+  </section>
+
+  <section id="dashView" class="hidden">
+    <h1>Requests</h1>
+    <p class="sub">Accepting or rejecting opens a ready to send message to the customer in your own text or email app.</p>
+
+    <div class="owner-head">
+      <div class="metric"><div class="num" id="mPending">0</div><div class="lbl">Pending</div></div>
+      <div class="metric"><div class="num" id="mAccepted">0</div><div class="lbl">Accepted</div></div>
+      <div class="metric"><div class="num" id="mUpcoming">0</div><div class="lbl">Upcoming visits</div></div>
+    </div>
+
+    <div class="subtabs" id="tabs">
+      <button class="subtab active" data-tab="pending">Pending</button>
+      <button class="subtab" data-tab="accepted">Accepted</button>
+      <button class="subtab" data-tab="rejected">Rejected</button>
+      <button class="subtab" data-tab="all">All</button>
+      <button class="subtab" data-tab="customers">Customers</button>
+    </div>
+
+    <div class="toolrow">
+      <div class="searchbar" style="flex:1;"><input id="searchInput" type="search" placeholder="Search name, contact, ref, username" style="margin-bottom:0;"></div>
+      <button class="refresh" id="refreshBtn">Refresh</button>
+    </div>
+
+    <div id="listWrap" style="margin-top:12px;"></div>
+    <button class="moretoggle hidden" id="moreToggle"></button>
+  </section>
+
+</main>
+
+<footer><div class="wrap"><p>Mimi's Paws &middot; Staff</p></div></footer>
+
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://vzigvpfyzztumwhniwmo.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_eoHJr5OnvbulZxPGU_KXoA_i2HNNW5s";
+
+  function api(path, opts){
+    opts = opts || {};
+    opts.headers = Object.assign({
+      "apikey": SUPABASE_KEY, "Authorization": "Bearer " + SUPABASE_KEY, "Content-Type": "application/json"
+    }, opts.headers || {});
+    return fetch(SUPABASE_URL + path, opts);
+  }
+  function rpc(name, body){
+    return api("/rest/v1/rpc/" + name, { method:"POST", body: JSON.stringify(body) }).then(function(res){
+      return res.json().then(function(data){
+        if(!res.ok){
+          var msg = (data && data.message) ? data.message : ("request failed: " + res.status);
+          var e = new Error(msg); throw e;
+        }
+        return data;
+      });
+    });
+  }
+  var $ = function(id){ return document.getElementById(id); };
+  function escapeHtml(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+  function fmtSlot(m){
+    var h = Math.floor(m/60), mm = m % 60;
+    var ap = h >= 12 ? "PM" : "AM";
+    var hh = h % 12; if(hh === 0) hh = 12;
+    return hh + ":" + pad2(mm) + " " + ap;
+  }
+  function fmtDay(iso){
+    return new Date(iso + "T00:00:00").toLocaleDateString([], {weekday:"short", month:"short", day:"numeric"});
+  }
+  function fmtWeight(w){
+    if(w == null || w === "") return null;
+    return parseFloat(w).toString(); // 12.500 -> "12.5"
+  }
+  function todayISO(){
+    var t = new Date();
+    return t.getFullYear() + "-" + pad2(t.getMonth()+1) + "-" + pad2(t.getDate());
+  }
+
+  var passcode = null;
+  var requests = [];
+  var customers = [];
+  var tab = "pending";
+  var expanded = false;
+  var PAGE = 10;
+
+  // ----- gate -----
+  function unlock(){
+    var p = $("passcode").value;
+    if(!p) return;
+    var btn = $("unlockBtn");
+    btn.disabled = true; btn.textContent = "Checking...";
+    $("gateErr").style.display = "none";
+    rpc("get_requests_full", {p_passcode: p}).then(function(rows){
+      passcode = p;
+      requests = rows || [];
+      $("gateView").classList.add("hidden");
+      $("dashView").classList.remove("hidden");
+      $("lockBtn").classList.remove("hidden");
+      loadCustomers();
+      render();
+    }).catch(function(err){
+      $("gateErr").textContent = /too many attempts/i.test(err.message) ?
+        "Too many attempts. Wait 15 minutes." : "That passcode did not work.";
+      $("gateErr").style.display = "block";
+    }).then(function(){
+      btn.disabled = false; btn.textContent = "Unlock";
+    });
+  }
+  $("unlockBtn").onclick = unlock;
+  $("passcode").addEventListener("keydown", function(e){ if(e.key === "Enter") unlock(); });
+  $("lockBtn").onclick = function(){ location.reload(); };
+
+  function reloadRequests(){
+    return rpc("get_requests_full", {p_passcode: passcode}).then(function(rows){
+      requests = rows || [];
+      render();
+    }).catch(function(){});
+  }
+  function loadCustomers(){
+    return rpc("get_customers", {p_passcode: passcode}).then(function(rows){
+      customers = rows || [];
+      if(tab === "customers") render();
+    }).catch(function(){});
+  }
+  $("refreshBtn").onclick = function(){ reloadRequests(); loadCustomers(); };
+
+  // ----- tabs / search -----
+  Array.prototype.forEach.call(document.querySelectorAll("#tabs .subtab"), function(t){
+    t.onclick = function(){
+      tab = t.getAttribute("data-tab");
+      expanded = false;
+      Array.prototype.forEach.call(document.querySelectorAll("#tabs .subtab"), function(x){ x.classList.remove("active"); });
+      t.classList.add("active");
+      render();
+    };
+  });
+  $("searchInput").addEventListener("input", function(){ expanded = false; render(); });
+
+  // ----- messages -----
+  function visitLines(r){
+    return (r.visits || []).filter(function(v){ return v.status !== "cancelled"; })
+      .map(function(v){ return fmtDay(v.day) + " at " + fmtSlot(v.slot); });
+  }
+  function messageBody(r, accepted){
+    var name = (r.owner_name || "").split(" ")[0] || "there";
+    if(accepted){
+      return "Hi " + name + "! Your Mimi's Paws request #" + r.ref + " (" + r.service + ") is confirmed for: " +
+             visitLines(r).join("; ") + ". See you soon! From Megan";
+    }
+    return "Hi " + name + ", unfortunately I can't make the times in request #" + r.ref +
+           " work. Let's find a time that fits! From Megan";
+  }
+  function smsLink(r, accepted){
+    var p = (r.owner_phone || r.contact || "").replace(/[^\d+]/g, "");
+    if(!p) return null;
+    return "sms:" + p + "?&body=" + encodeURIComponent(messageBody(r, accepted));
+  }
+  function emailLink(r, accepted){
+    var e = (r.owner_email || "").trim();
+    if(!e) return null;
+    return "mailto:" + encodeURIComponent(e) + "?subject=" +
+           encodeURIComponent("Mimi's Paws request #" + r.ref) +
+           "&body=" + encodeURIComponent(messageBody(r, accepted));
+  }
+  // texting is the default, email is the fallback when there is no phone
+  function messageLink(r, accepted){
+    return smsLink(r, accepted) || emailLink(r, accepted) || "#";
+  }
+
+  // ----- actions -----
+  function act(fn, args, after){
+    rpc(fn, Object.assign({p_passcode: passcode}, args)).then(function(){
+      return reloadRequests();
+    }).then(after || function(){}).catch(function(err){
+      alert("That did not work: " + err.message);
+    });
+  }
+
+  // ----- rendering -----
+  function filtered(){
+    var q = $("searchInput").value.trim().toLowerCase();
+    return requests.filter(function(r){
+      if(tab === "pending" && r.status !== "pending") return false;
+      if(tab === "accepted" && r.status !== "accepted") return false;
+      if(tab === "rejected" && r.status !== "rejected") return false;
+      if(!q) return true;
+      return [r.owner_name, r.contact, r.owner_email, r.owner_phone, r.street, r.city, r.ref, r.username, r.service].join(" ").toLowerCase().indexOf(q) > -1;
+    });
+  }
+  function metrics(){
+    var pend = 0, acc = 0, up = 0, today = todayISO();
+    requests.forEach(function(r){
+      if(r.status === "pending") pend++;
+      if(r.status === "accepted"){
+        acc++;
+        (r.visits || []).forEach(function(v){
+          if(v.status !== "cancelled" && v.day >= today) up++;
+        });
+      }
+    });
+    $("mPending").textContent = pend;
+    $("mAccepted").textContent = acc;
+    $("mUpcoming").textContent = up;
+  }
+  function petLine(r){
+    var bits = [];
+    var t = r.pet_type === "Other" ? (r.pet_type_other || "Other") : r.pet_type;
+    if(t) bits.push("<b>" + escapeHtml(t) + "</b>");
+    var w = fmtWeight(r.pet_weight);
+    if(w) bits.push(escapeHtml(w) + " lbs");
+    if(r.spayed_neutered) bits.push("Spayed/neutered: " + escapeHtml(r.spayed_neutered));
+    if(r.medications) bits.push("Meds: " + escapeHtml(r.medications));
+    return bits.join(" &middot; ");
+  }
+  function requestCard(r){
+    var div = document.createElement("div");
+    div.className = "card";
+    var acctTxt = r.username ? " <small>@" + escapeHtml(r.username) + "</small>" : " <small>guest</small>";
+    var html =
+      '<div class="top"><div class="who">' + escapeHtml(r.owner_name) + acctTxt +
+      ' <small>#' + escapeHtml(r.ref) + ' &middot; ' + escapeHtml(r.service) + '</small></div>' +
+      '<span class="badge ' + r.status + '">' + r.status + '</span></div>' +
+      '<div class="petline">' + petLine(r) + '</div>' +
+      '<div class="petline">Phone: <b>' + escapeHtml(r.owner_phone || r.contact) + '</b></div>' +
+      '<div class="petline">Email: <b>' + escapeHtml(r.owner_email || "not given") + '</b></div>' +
+      '<div class="petline">Address: <b>' + escapeHtml((r.street && r.city) ? (r.street + ", " + r.city) : (r.street || r.city || "not given")) + '</b></div>';
+    if(r.utm){
+      var utmBits = ["utm_source","utm_medium","utm_campaign"].map(function(k){ return r.utm[k]; }).filter(Boolean);
+      if(utmBits.length) html += '<div class="petline">Came from: <b>' + escapeHtml(utmBits.join(" / ")) + '</b></div>';
+    }
+    if(r.comments) html += '<div class="comments">' + escapeHtml(r.comments) + '</div>';
+    html += '<div class="visits">';
+    (r.visits || []).forEach(function(v){
+      html += '<div class="visit"><span class="when">' + fmtDay(v.day) + ' at ' + fmtSlot(v.slot) + '</span>' +
+              '<span class="vstat ' + v.status + '">' + v.status + '</span>' +
+              ((r.status === "accepted" && v.status !== "cancelled") ?
+                '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel this visit</button>' : '') +
+              '</div>';
+    });
+    html += '</div><div>';
+    if(r.status === "pending"){
+      html += '<button class="rowbtn" data-accept="1">Accept</button>' +
+              '<button class="rowbtn danger" data-reject="1">Reject</button>';
+    }
+    if(r.status !== "pending"){
+      var acc = (r.status === "accepted");
+      var s = smsLink(r, acc), e = emailLink(r, acc);
+      if(s) html += '<a class="msglink" href="' + s + '">Text again</a>';
+      if(e) html += '<a class="msglink" href="' + e + '">Email again</a>';
+    }
+    if(r.status === "rejected"){
+      html += '<button class="rowbtn danger" data-del="1">Delete</button>';
+    }
+    html += '</div>';
+    div.innerHTML = html;
+
+    var acceptBtn = div.querySelector("[data-accept]");
+    if(acceptBtn) acceptBtn.onclick = function(){
+      act("accept_request", {p_id: r.id}, function(){
+        window.location.href = messageLink(r, true);
+      });
+    };
+    var rejectBtn = div.querySelector("[data-reject]");
+    if(rejectBtn) rejectBtn.onclick = function(){
+      act("reject_request", {p_id: r.id}, function(){
+        window.location.href = messageLink(r, false);
+      });
+    };
+    var delBtn = div.querySelector("[data-del]");
+    if(delBtn) delBtn.onclick = function(){
+      if(confirm("Delete this request for good?")) act("delete_request", {p_id: r.id});
+    };
+    Array.prototype.forEach.call(div.querySelectorAll("[data-cancel]"), function(b){
+      b.onclick = function(){
+        if(confirm("Cancel this one visit?")) act("cancel_visit", {p_visit_id: b.getAttribute("data-cancel")});
+      };
+    });
+    return div;
+  }
+  function customerRow(c){
+    var div = document.createElement("div");
+    div.className = "cust";
+    div.innerHTML =
+      '<div><div class="cname">' + escapeHtml(c.display_name || c.username) +
+      ' <span style="font-family:\'Nunito Sans\',sans-serif;font-size:12.5px;color:var(--muted);font-weight:700;">@' + escapeHtml(c.username) + '</span></div>' +
+      '<div class="cmeta">' + escapeHtml(c.phone || c.contact || "no phone") + ' &middot; ' + escapeHtml(c.email || "no email") + ' &middot; ' + c.request_count + ' request' + (c.request_count == 1 ? "" : "s") + '</div></div>' +
+      '<div><span class="mgflag ' + (c.meet_and_greet_completed ? "done" : "notyet") + '">' +
+      (c.meet_and_greet_completed ? "Meet and greet done" : "No meet and greet yet") + '</span> ' +
+      '<button class="rowbtn tiny" style="margin-left:8px;">' +
+      (c.meet_and_greet_completed ? "Mark not done" : "Mark done") + '</button></div>';
+    div.querySelector("button").onclick = function(){
+      rpc("set_meet_greet", {p_passcode: passcode, p_customer_id: c.id, p_done: !c.meet_and_greet_completed})
+        .then(loadCustomers)
+        .catch(function(err){ alert("That did not work: " + err.message); });
+    };
+    return div;
+  }
+  function render(){
+    metrics();
+    var wrap = $("listWrap"); wrap.innerHTML = "";
+    var toggle = $("moreToggle");
+    var items, maker;
+    if(tab === "customers"){
+      var q = $("searchInput").value.trim().toLowerCase();
+      items = customers.filter(function(c){
+        if(!q) return true;
+        return [c.username, c.display_name, c.contact, c.email, c.phone].join(" ").toLowerCase().indexOf(q) > -1;
+      });
+      maker = customerRow;
+      if(!items.length){
+        wrap.innerHTML = '<div class="empty">No customer accounts yet.</div>';
+        toggle.classList.add("hidden");
+        return;
+      }
+    } else {
+      items = filtered();
+      maker = requestCard;
+      if(!items.length){
+        wrap.innerHTML = '<div class="empty">Nothing here right now.</div>';
+        toggle.classList.add("hidden");
+        return;
+      }
+    }
+    var shown = expanded ? items : items.slice(0, PAGE);
+    shown.forEach(function(it){ wrap.appendChild(maker(it)); });
+    if(items.length > PAGE){
+      toggle.classList.remove("hidden");
+      toggle.textContent = expanded ? "Hide" : "Show more (" + (items.length - PAGE) + " more)";
+      toggle.onclick = function(){ expanded = !expanded; render(); };
+    } else {
+      toggle.classList.add("hidden");
+    }
+  }
+})();
+</script>
+</body>
+</html>

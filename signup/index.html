@@ -50,6 +50,7 @@
   .svc .name{font-family:'Baloo 2',sans-serif;font-size:18px;color:var(--ink);}
   .svc .desc{color:var(--muted);font-size:13.5px;margin-top:6px;}
   .svc .tag{display:inline-block;font-size:11px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:var(--leather);background:var(--gold-soft);border-radius:999px;padding:2px 9px;margin-bottom:8px;}
+  .svc .price{font-family:'Baloo 2',sans-serif;font-weight:800;color:var(--grass-dark);font-size:15px;margin-top:6px;}
 
   .mgnote{background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:15px 17px;margin-top:14px;font-size:14px;color:var(--ink);display:none;}
   .mgnote b{font-family:'Baloo 2',sans-serif;}
@@ -85,6 +86,20 @@
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
   .chip{display:flex;align-items:center;gap:8px;background:var(--grass-soft);border:1px solid var(--grass);border-radius:999px;padding:6px 8px 6px 14px;font-size:13px;font-weight:700;color:var(--grass-dark);}
   .chip button{background:var(--grass);color:#fff;border:none;border-radius:50%;width:20px;height:20px;font-size:12px;cursor:pointer;line-height:1;}
+
+  .pettype{display:flex;align-items:center;justify-content:space-between;background:var(--cream);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-bottom:8px;}
+  .pettype .lbl{font-weight:700;font-family:'Baloo 2',sans-serif;font-size:15px;color:var(--ink);}
+  .stepper{display:flex;align-items:center;gap:12px;}
+  .stepper button{width:28px;height:28px;border-radius:50%;border:1px solid var(--grass);background:var(--card);color:var(--grass-dark);font-size:16px;font-weight:800;cursor:pointer;line-height:1;font-family:'Nunito Sans',sans-serif;}
+  .stepper button:hover:not(:disabled){background:var(--grass-soft);}
+  .stepper button:disabled{opacity:.35;cursor:not-allowed;}
+  .stepper .cnt{min-width:16px;text-align:center;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:15px;}
+
+  .pricebox{background:var(--gold-soft);border:1px solid var(--gold);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:14px;color:var(--ink);}
+  .pricebox:empty{display:none;padding:0;margin-top:0;border:none;}
+  .pricebox .pline{display:flex;justify-content:space-between;gap:10px;margin-bottom:4px;}
+  .pricebox .ptotal{border-top:1px solid var(--gold);margin-top:8px;padding-top:8px;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;display:flex;justify-content:space-between;}
+  .pricebox .pnote{color:var(--muted);font-size:12px;margin-top:8px;font-style:italic;}
 
   .form{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;max-width:460px;}
   .field{margin-bottom:14px;}
@@ -255,16 +270,13 @@
         <div class="fieldnote" style="margin:-4px 0 18px;">Megan needs your contact info to confirm, and your address so she knows where your pet is.</div>
 
         <div class="field">
-          <label>Pet type</label>
-          <div class="pills" id="petPills">
-            <button type="button" class="pill" data-v="Dog">Dog</button>
-            <button type="button" class="pill" data-v="Cat">Cat</button>
-            <button type="button" class="pill" data-v="Other">Other</button>
-          </div>
-          <input id="petOther" type="text" maxlength="60" placeholder="What kind of pet?" style="display:none;margin-top:10px;width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);">
+          <label>Pets on this visit</label>
+          <div id="petTypesGrid"></div>
+          <input id="petOther" type="text" maxlength="60" placeholder="What kind of pet?" style="display:none;margin-top:6px;width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);">
+          <div class="fieldnote" id="petCountNote">Add at least one pet.</div>
         </div>
         <div class="field">
-          <label for="petWeight">Weight in pounds (optional)</label>
+          <label for="petWeight">Combined weight in pounds (optional)</label>
           <input id="petWeight" type="number" step="0.001" min="0.001" max="999.999" inputmode="decimal" placeholder="12.5">
         </div>
         <div class="field">
@@ -279,6 +291,7 @@
           <label for="petMeds">Medications or health notes (optional)</label>
           <input id="petMeds" type="text" maxlength="200" placeholder="None">
         </div>
+        <div class="pricebox" id="petPrice"></div>
         <button class="btn" id="petNextBtn" disabled>Next: pick days and times</button>
       </div>
     </section>
@@ -295,8 +308,11 @@
         <div class="steplabel" style="margin:22px 0 10px;"><span class="n">&#10003;</span><span class="t">Your picks</span></div>
         <div class="none" id="basketNone">Nothing yet. Tap times above to add them.</div>
         <div class="chips" id="basketChips"></div>
-        <div style="max-width:460px;margin-top:16px;">
-          <button class="btn" id="visitNextBtn" disabled>Next: your details</button>
+        <div style="max-width:460px;">
+          <div class="pricebox" id="basketPrice"></div>
+          <div style="margin-top:16px;">
+            <button class="btn" id="visitNextBtn" disabled>Next: your details</button>
+          </div>
         </div>
       </div>
     </section>
@@ -305,7 +321,8 @@
       <div class="steplabel"><span class="n">4</span><span class="t">Review and send</span></div>
       <div class="form">
         <div class="summary" id="formSummary"></div>
-        <div class="field">
+        <div class="pricebox" id="summaryPrice"></div>
+        <div class="field" style="margin-top:14px;">
           <label for="fNote">Is there anything else you think we should know?</label>
           <textarea id="fNote" rows="3" maxlength="300"></textarea>
           <div class="charcount"><span id="noteCount">0</span>/300</div>
@@ -422,16 +439,19 @@
   var session = null;      // supabase auth session
   var profile = null;      // customers row, null if guest or unregistered
   var selSvc = null;
-  var pet = { type:null, other:"", weight:"", spayed:null, meds:"" };
+  var PET_TYPES = ["Dog","Cat","Other"];
+  var pet = { counts:{Dog:0, Cat:0, Other:0}, other:"", weight:"", spayed:null, meds:"" };
   var viewDay = null;                 // day whose slots are on screen
   var picks = {};                     // { "2026-07-25": Set-like {600:true} }
   var takenCache = {};                // day -> {slot:true}
   var mgDismissed = false;
 
+  var EXTRA_PET_FEE = 5;
+  var MED_FEE = 5;
   var SERVICES = [
-    {id:"meet",  name:"Meet and Greet", tag:"Start here", desc:"A free 30 minute hello so Megan can meet you and your pet before regular visits start."},
-    {id:"walk",  name:"Pet Walking",    tag:"30 minutes", desc:"A real 30 minute walk around the neighborhood at your pet's pace."},
-    {id:"visit", name:"Pet Visit",      tag:"30 minutes", desc:"A friendly 30 minute check in at home with fresh water, a potty break, and playtime."}
+    {id:"meet",  name:"Meet and Greet", tag:"Start here", price:0,  priceLabel:"Free", desc:"A free 30 minute hello so Megan can meet you and your pet before regular visits start."},
+    {id:"walk",  name:"Pet Walking",    tag:"30 minutes", price:25, priceLabel:"$25 per visit", desc:"A real 30 minute walk around the neighborhood at your pet's pace."},
+    {id:"visit", name:"Pet Visit",      tag:"30 minutes", price:25, priceLabel:"$25 per visit", desc:"A friendly 30 minute check in at home with fresh water, a potty break, and playtime."}
   ];
 
   // ----- auth -----
@@ -460,13 +480,11 @@
     rpc("get_my_latest_intake").then(function(rows){
       if(!rows || !rows.length) return;
       var r = rows[0];
-      if(r.pet_type && !pet.type){
-        pet.type = r.pet_type;
-        pet.other = r.pet_type_other || "";
-        Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(p){
-          p.classList.toggle("sel", p.getAttribute("data-v") === r.pet_type);
-        });
-        $("petOther").style.display = (r.pet_type === "Other") ? "block" : "none";
+      if(r.pet_type && totalPetCount() === 0){
+        var t = (r.pet_type === "Dog" || r.pet_type === "Cat") ? r.pet_type : "Other";
+        pet.counts[t] = 1;
+        pet.other = (t === "Other") ? (r.pet_type_other || r.pet_type || "") : "";
+        renderPetTypes();
         $("petOther").value = pet.other;
       }
       if(r.pet_weight != null && !$("petWeight").value) $("petWeight").value = parseFloat(r.pet_weight);
@@ -609,7 +627,7 @@
     SERVICES.forEach(function(s){
       var b = document.createElement("button");
       b.className = "svc" + (selSvc && selSvc.id === s.id ? " sel" : "");
-      b.innerHTML = '<span class="tag">'+s.tag+'</span><div class="name">'+s.name+'</div><div class="desc">'+s.desc+'</div>';
+      b.innerHTML = '<span class="tag">'+s.tag+'</span><div class="name">'+s.name+'</div><div class="price">'+s.priceLabel+'</div><div class="desc">'+s.desc+'</div>';
       b.onclick = function(){ pickService(s, true); };
       g.appendChild(b);
     });
@@ -624,6 +642,7 @@
     mgDismissed = false;
     renderServices();
     updateMgNote();
+    updatePriceEstimate();
     // the note is not blocking: step 2 opens regardless, the note sits above it
     $("petSection").classList.remove("hidden");
     if(scroll) $("petSection").scrollIntoView({behavior:"smooth", block:"start"});
@@ -640,16 +659,110 @@
     mgDismissed = true; updateMgNote();
   };
 
-  // ----- pet intake -----
-  Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(p){
-    p.onclick = function(){
-      pet.type = p.getAttribute("data-v");
-      Array.prototype.forEach.call(document.querySelectorAll("#petPills .pill"), function(x){ x.classList.remove("sel"); });
-      p.classList.add("sel");
-      $("petOther").style.display = (pet.type === "Other") ? "block" : "none";
-      validatePet();
+  // ----- pricing (7.4) -----
+  function estimatePricing(){
+    if(!selSvc) return null;
+    if(selSvc.id === "meet") return { free:true };
+    var extraPets = Math.max(0, totalPetCount() - 1);
+    var medsOn = !!$("petMeds").value.trim();
+    var perVisit = selSvc.price + extraPets*EXTRA_PET_FEE + (medsOn ? MED_FEE : 0);
+    var visits = totalPicks();
+    return {
+      free:false, base:selSvc.price,
+      extraPets:extraPets, extraPetFee:extraPets*EXTRA_PET_FEE,
+      medsOn:medsOn, medFee:medsOn ? MED_FEE : 0,
+      perVisit:perVisit, visits:visits, total:perVisit*visits
     };
-  });
+  }
+  function priceBreakdownHtml(){
+    var p = estimatePricing();
+    if(!p) return "";
+    if(p.free){
+      return '<div class="pline"><span>Meet and Greet</span><b>Free</b></div>' +
+        '<div class="pnote">No charge for the first visit.</div>';
+    }
+    var rows = '<div class="pline"><span>'+escapeHtml(selSvc.name)+'</span><span>$'+p.base+'</span></div>';
+    if(p.extraPets > 0){
+      rows += '<div class="pline"><span>Additional pets ('+p.extraPets+' &times; $'+EXTRA_PET_FEE+')</span><span>+$'+p.extraPetFee+'</span></div>';
+    }
+    if(p.medsOn){
+      rows += '<div class="pline"><span>Administering medication</span><span>+$'+p.medFee+'</span></div>';
+    }
+    if(p.visits > 0){
+      rows += '<div class="ptotal"><span>$'+p.perVisit+' &times; '+p.visits+' visit'+(p.visits === 1 ? "" : "s")+'</span><span>$'+p.total+'</span></div>';
+    } else {
+      rows += '<div class="ptotal"><span>Per visit</span><span>$'+p.perVisit+'</span></div>';
+    }
+    rows += '<div class="pnote">Estimate only, nothing is charged online. Megan confirms the final total, and a travel fee may apply beyond 10 miles of Aledo.</div>';
+    return rows;
+  }
+  function updatePriceEstimate(){
+    var html = selSvc ? priceBreakdownHtml() : "";
+    ["petPrice","basketPrice","summaryPrice"].forEach(function(id){
+      var el = $(id);
+      if(el) el.innerHTML = html;
+    });
+  }
+
+  // ----- pet intake -----
+  function totalPetCount(){
+    return PET_TYPES.reduce(function(s,t){ return s + pet.counts[t]; }, 0);
+  }
+  function petSummaryText(){
+    var bits = [];
+    PET_TYPES.forEach(function(t){
+      var n = pet.counts[t];
+      if(n <= 0) return;
+      if(t === "Other"){
+        var label = $("petOther").value.trim() || "other pet";
+        bits.push(n + " " + label);
+      } else {
+        bits.push(n + " " + t + (n > 1 ? "s" : ""));
+      }
+    });
+    return bits.join(", ");
+  }
+  function petTypeFields(){
+    var selectedTypes = PET_TYPES.filter(function(t){ return pet.counts[t] > 0; });
+    if(selectedTypes.length === 0) return { type:null, other:null };
+    if(selectedTypes.length === 1){
+      var t = selectedTypes[0];
+      return { type:t, other: t === "Other" ? ($("petOther").value.trim() || null) : null };
+    }
+    // multiple types picked: store as "Other" so the staff dashboard shows the summary text
+    return { type:"Other", other:petSummaryText() };
+  }
+  function renderPetTypes(){
+    var g = $("petTypesGrid"); g.innerHTML = "";
+    PET_TYPES.forEach(function(t){
+      var row = document.createElement("div");
+      row.className = "pettype";
+      row.innerHTML = '<span class="lbl">'+t+'</span>' +
+        '<span class="stepper">' +
+          '<button type="button" aria-label="Fewer '+t+'">&minus;</button>' +
+          '<span class="cnt">'+pet.counts[t]+'</span>' +
+          '<button type="button" aria-label="More '+t+'">+</button>' +
+        '</span>';
+      var btns = row.querySelectorAll("button");
+      btns[0].disabled = pet.counts[t] <= 0;
+      btns[0].onclick = function(){ changePetCount(t, -1); };
+      btns[1].onclick = function(){ changePetCount(t, 1); };
+      g.appendChild(row);
+    });
+    $("petOther").style.display = pet.counts.Other > 0 ? "block" : "none";
+    var n = totalPetCount();
+    $("petCountNote").textContent = n === 0 ?
+      "Add at least one pet." :
+      (n + (n === 1 ? " pet" : " pets") + " total" + (n > 1 ? " (+$"+EXTRA_PET_FEE+" per additional pet, per visit)" : "") + ".");
+  }
+  function changePetCount(t, delta){
+    var v = pet.counts[t] + delta;
+    if(v < 0) v = 0;
+    if(v > 9) v = 9;
+    pet.counts[t] = v;
+    renderPetTypes();
+    validatePet();
+  }
   Array.prototype.forEach.call(document.querySelectorAll("#spayPills .pill"), function(p){
     p.onclick = function(){
       pet.spayed = p.getAttribute("data-v");
@@ -671,13 +784,15 @@
     var addrOk = $("fStreet").value.trim().length >= 3 && $("fCity").value.trim().length >= 2;
     var w = $("petWeight").value;
     var wOk = (w === "") || (parseFloat(w) > 0 && parseFloat(w) <= 999.999);
-    var typeOk = pet.type && (pet.type !== "Other" || $("petOther").value.trim().length >= 2);
+    var typeOk = totalPetCount() > 0 && (pet.counts.Other === 0 || $("petOther").value.trim().length >= 2);
     $("petNextBtn").disabled = !(name.length >= 2 && emOk && phOk && addrOk && typeOk && wOk);
+    updatePriceEstimate();
     validateDetails();
   }
   ["fName","fEmail","fPhone","fStreet","fCity","petOther","petWeight"].forEach(function(id){
     $(id).addEventListener("input", validatePet);
   });
+  $("petMeds").addEventListener("input", updatePriceEstimate);
   $("petNextBtn").onclick = function(){
     pet.other = $("petOther").value.trim();
     pet.weight = $("petWeight").value.trim();
@@ -803,6 +918,7 @@
       chips.appendChild(c);
     });
     $("visitNextBtn").disabled = list.length === 0;
+    updatePriceEstimate();
     validateDetails();
   }
   $("visitNextBtn").onclick = function(){
@@ -814,10 +930,11 @@
   function renderSummary(){
     var list = sortedPicks();
     var lines = list.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
-    var petTxt = pet.type === "Other" ? pet.other : pet.type;
+    var petTxt = petSummaryText();
     $("formSummary").innerHTML =
-      "<b>" + escapeHtml(selSvc.name) + "</b> for your " + escapeHtml(petTxt || "pet") +
+      "<b>" + escapeHtml(selSvc.name) + "</b> for " + escapeHtml(petTxt || "your pet") +
       "<br>" + lines.map(escapeHtml).join("<br>");
+    updatePriceEstimate();
   }
 
   // ----- details + submit -----
@@ -837,10 +954,14 @@
     btn.disabled = true; btn.textContent = "Sending...";
     $("bookErr").style.display = "none";
     var visits = sortedPicks();
+    var ptf = petTypeFields();
+    var noteText = $("fNote").value.trim();
+    var petLine = totalPetCount() > 1 ? ("Pets: " + petSummaryText() + ".") : "";
+    var comments = [petLine, noteText].filter(function(s){ return s; }).join(" ");
     rpc("create_request", {
       p_service: selSvc.name,
-      p_pet_type: pet.type,
-      p_pet_type_other: pet.type === "Other" ? pet.other : null,
+      p_pet_type: ptf.type,
+      p_pet_type_other: ptf.other,
       p_pet_weight: $("petWeight").value.trim() || null,
       p_medications: $("petMeds").value.trim() || null,
       p_spayed: pet.spayed,
@@ -848,7 +969,7 @@
       p_owner: $("fName").value.trim(),
       p_email: $("fEmail").value.trim(),
       p_phone: $("fPhone").value.trim(),
-      p_comments: $("fNote").value.trim() || null,
+      p_comments: comments || null,
       p_visits: visits,
       p_utm: getUtm(),
       p_street: $("fStreet").value.trim(),
@@ -893,6 +1014,7 @@
 
   // ----- boot -----
   renderServices();
+  renderPetTypes();
 
   db.auth.getSession().then(function(res){
     session = (res.data && res.data.session) || null;

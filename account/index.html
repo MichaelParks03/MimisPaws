@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>My Account | Mimi's Paws</title>
+<meta name="description" content="View your Mimi's Paws bookings and upcoming visits, and cancel a visit when you need to.">
+<meta name="theme-color" content="#FBF3E2">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234C7A52'/%3E%3Cg fill='%23FBF3E2'%3E%3Ccircle cx='22' cy='24' r='5'/%3E%3Ccircle cx='42' cy='24' r='5'/%3E%3Ccircle cx='16' cy='36' r='4.5'/%3E%3Ccircle cx='48' cy='36' r='4.5'/%3E%3Cellipse cx='32' cy='42' rx='11' ry='8.5'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FBF3E2; --card:#FFFDF7; --ink:#2E2A1F; --muted:#6E6455; --line:#E8DCC4;
+    --grass:#4C7A52; --grass-dark:#3D6342; --grass-soft:#E4EEE2;
+    --gold:#E8A83C; --gold-soft:#FBEBC9; --leather:#8B6B4A; --err:#B4574E; --radius:18px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{font-family:'Nunito Sans',system-ui,sans-serif;background:var(--cream);color:var(--ink);line-height:1.6;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px;}
+
+  header{background:var(--cream);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30;}
+  .bar{display:flex;align-items:center;justify-content:space-between;padding:14px 0;}
+  .brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;}
+  .brand .mark{width:38px;height:38px;border-radius:50%;background:var(--grass);display:flex;align-items:center;justify-content:center;flex:0 0 auto;}
+  .brand .mark svg{width:20px;height:20px;}
+  .brand .name{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:19px;color:var(--ink);}
+  .headright{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .homelink{color:var(--muted);text-decoration:none;font-weight:700;font-size:14px;background:none;border:none;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
+  .homelink:hover{color:var(--ink);}
+  .whoami{font-size:13px;color:var(--grass-dark);font-weight:700;}
+
+  .hero{padding:34px 0 8px;}
+  .kicker{font-weight:800;color:var(--leather);text-transform:uppercase;letter-spacing:0.1em;font-size:12.5px;margin-bottom:12px;}
+  h1{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:clamp(26px,4.5vw,38px);color:var(--ink);}
+  .hero p{color:var(--muted);font-size:16px;margin-top:8px;max-width:560px;}
+
+  .btn{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:16px;background:var(--grass);color:#fff;border:none;border-radius:999px;padding:12px 22px;cursor:pointer;transition:.15s;display:inline-block;text-decoration:none;}
+  .btn:hover{background:var(--grass-dark);}
+  .btn.ghost{background:none;border:1px solid var(--grass);color:var(--grass-dark);}
+  .btn.ghost:hover{background:var(--grass-soft);}
+
+  .steplabel{display:flex;align-items:center;gap:10px;margin:30px 0 14px;}
+  .steplabel .t{font-family:'Baloo 2',sans-serif;font-size:19px;color:var(--ink);}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-bottom:14px;}
+  .card .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;}
+  .card .svc{font-family:'Baloo 2',sans-serif;font-size:17px;}
+  .card .svc small{font-family:'Nunito Sans',sans-serif;font-size:12.5px;color:var(--muted);font-weight:700;}
+  .badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:var(--leather);text-transform:uppercase;letter-spacing:.05em;}
+  .badge.accepted{background:var(--grass-soft);color:var(--grass-dark);}
+  .badge.rejected{background:#FBEAE7;color:var(--err);}
+  .metaline{font-size:13px;color:var(--muted);margin-top:6px;}
+  .metaline b{color:var(--ink);}
+  .visits{margin-top:12px;display:flex;flex-direction:column;gap:8px;}
+  .visit{display:flex;align-items:center;gap:12px;font-size:14px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:8px;}
+  .visit:first-child{border-top:none;padding-top:0;}
+  .visit .when{font-weight:700;flex:1;min-width:180px;}
+  .visit .vstat{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;font-weight:700;}
+  .visit .vstat.cancelled{color:var(--err);text-decoration:line-through;}
+  .cancelbtn{font-family:'Nunito Sans',sans-serif;font-size:12px;font-weight:700;border:1px solid var(--err);color:var(--err);background:none;border-radius:999px;padding:5px 13px;cursor:pointer;}
+  .cancelbtn:hover:not(:disabled){background:#FBEAE7;}
+  .cancelbtn:disabled{opacity:.4;cursor:not-allowed;}
+  .locknote{font-size:12px;color:var(--muted);font-style:italic;}
+
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:40px 22px;text-align:center;color:var(--muted);}
+  .empty h3{font-family:'Baloo 2',sans-serif;font-size:20px;color:var(--ink);margin-bottom:8px;}
+  .empty p{margin-bottom:14px;}
+  .signin-box{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 24px;text-align:center;max-width:440px;margin:10px auto;}
+  .signin-box h3{font-family:'Baloo 2',sans-serif;font-size:22px;margin-bottom:8px;}
+  .signin-box p{color:var(--muted);margin-bottom:18px;}
+  .errbar{background:#FBEAE7;border:1px solid var(--err);color:var(--err);border-radius:12px;padding:12px 16px;font-size:14px;font-weight:700;margin-bottom:14px;display:none;}
+  .loading{color:var(--muted);font-size:15px;padding:20px 2px;}
+  .hidden{display:none;}
+
+  .reviewcard{max-width:560px;}
+  .reviewcard textarea{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);resize:vertical;margin-top:10px;}
+  .reviewcard textarea:focus{outline:2px solid var(--grass);outline-offset:1px;border-color:var(--grass);}
+  .stars{display:flex;gap:4px;}
+  .stars button{background:none;border:none;cursor:pointer;font-size:30px;line-height:1;color:var(--line);padding:0 2px;transition:.1s;}
+  .stars button.on{color:var(--gold);}
+  .stars.readonly button{cursor:default;}
+  .charcount{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;}
+  .reviewmsg{font-size:13.5px;margin-top:10px;font-weight:700;}
+  .reviewmsg.ok{color:var(--grass-dark);}
+  .reviewmsg.bad{color:var(--err);}
+  .statuspill{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 10px;border-radius:999px;}
+  .statuspill.pending{background:var(--gold-soft);color:var(--leather);}
+  .statuspill.approved{background:var(--grass-soft);color:var(--grass-dark);}
+  .statuspill.hidden{background:#FBEAE7;color:var(--err);}
+
+  footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
+  footer p{font-size:11px;color:#C9BC9C;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="/">
+      <span class="mark"><svg viewBox="0 0 24 24" fill="#FBF3E2"><circle cx="8" cy="7" r="2.1"/><circle cx="16" cy="7" r="2.1"/><circle cx="4.5" cy="12.5" r="1.9"/><circle cx="19.5" cy="12.5" r="1.9"/><ellipse cx="12" cy="16" rx="4.4" ry="3.4"/></svg></span>
+      <span class="name">Mimi's Paws</span>
+    </a>
+    <div class="headright">
+      <span class="whoami hidden" id="whoami"></span>
+      <a class="homelink" href="/signup/">Book a visit</a>
+      <button class="homelink hidden" id="signOutBtn">Sign out</button>
+      <a class="homelink" href="/">&larr; Back to site</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">Your account</div>
+    <h1>My bookings</h1>
+    <p>Every visit you've requested, in one place. Upcoming visits can be cancelled here as long as it's at least 24 hours before the visit.</p>
+  </section>
+
+  <div class="errbar" id="errBar"></div>
+
+  <!-- Signed-out state -->
+  <section id="signedOut" class="hidden">
+    <div class="signin-box">
+      <h3>Sign in to see your bookings</h3>
+      <p>Your visits are tied to your account. Sign in to view and manage them.</p>
+      <a class="btn" href="/signup/?signin=1">Sign in</a>
+    </div>
+  </section>
+
+  <!-- Signed-in state -->
+  <section id="signedIn" class="hidden">
+    <div class="loading" id="loading">Loading your bookings...</div>
+
+    <div id="upcomingWrap" class="hidden">
+      <div class="steplabel"><span class="t">Upcoming visits</span></div>
+      <div id="upcomingList"></div>
+    </div>
+
+    <div id="pastWrap" class="hidden">
+      <div class="steplabel"><span class="t">Past &amp; other requests</span></div>
+      <div id="pastList"></div>
+    </div>
+
+    <div id="noneWrap" class="hidden">
+      <div class="empty">
+        <h3>No bookings yet</h3>
+        <p>When you request a walk, visit, or meet and greet, it'll show up here.</p>
+        <a class="btn" href="/signup/">Book your first visit</a>
+      </div>
+    </div>
+
+    <div id="unavailWrap" class="hidden">
+      <div class="empty">
+        <h3>Booking history isn't switched on yet</h3>
+        <p>This part of your account is still being set up. Your visits are safe, and Megan can always confirm them with you directly in the meantime.</p>
+        <a class="btn" href="/signup/">Book a visit</a>
+      </div>
+    </div>
+
+    <!-- Leave a review (only shown to customers with a confirmed booking) -->
+    <div id="reviewWrap" class="hidden">
+      <div class="steplabel"><span class="t">Leave a review</span></div>
+      <div class="card reviewcard">
+        <p id="reviewIntro" style="font-size:14px;color:var(--muted);margin-bottom:12px;">Your visits have been confirmed by Megan, so you can share how it went. Reviews appear on the homepage after Megan approves them.</p>
+        <div class="stars" id="starPick" role="radiogroup" aria-label="Rating out of 5">
+          <button type="button" data-n="1" aria-label="1 star">&#9733;</button>
+          <button type="button" data-n="2" aria-label="2 stars">&#9733;</button>
+          <button type="button" data-n="3" aria-label="3 stars">&#9733;</button>
+          <button type="button" data-n="4" aria-label="4 stars">&#9733;</button>
+          <button type="button" data-n="5" aria-label="5 stars">&#9733;</button>
+        </div>
+        <textarea id="reviewBody" rows="4" maxlength="1000" placeholder="What did you and your pet think?"></textarea>
+        <div class="charcount"><span id="reviewCount">0</span>/1000</div>
+        <button class="btn" id="reviewSubmit" style="margin-top:4px;" disabled>Submit review</button>
+        <p class="reviewmsg" id="reviewMsg" style="display:none;"></p>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer><div class="wrap"><p>Mimi's Paws &middot; Your account</p></div></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+  "use strict";
+  var SUPABASE_URL = "https://vzigvpfyzztumwhniwmo.supabase.co";
+  var SUPABASE_KEY = "sb_publishable_eoHJr5OnvbulZxPGU_KXoA_i2HNNW5s";
+
+  var db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: false,
+      storage: window.localStorage,
+      storageKey: "mimispaws-auth"
+    }
+  });
+
+  var $ = function(id){ return document.getElementById(id); };
+  function escapeHtml(s){
+    return String(s == null ? "" : s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function rpc(name, args){
+    return db.rpc(name, args || {}).then(function(res){
+      if(res.error){
+        var e = new Error(res.error.message || "request failed");
+        e.code = res.error.code;
+        throw e;
+      }
+      return res.data;
+    });
+  }
+  function isMissingFunction(err){
+    return err && (err.code === "PGRST202" || /could not find the function/i.test(err.message || ""));
+  }
+
+  function pad2(n){ return n < 10 ? "0"+n : ""+n; }
+  function fmtSlot(m){
+    var h = Math.floor(m/60), mm = m % 60;
+    var ap = h >= 12 ? "PM" : "AM";
+    var hh = h % 12; if(hh === 0) hh = 12;
+    return hh + ":" + pad2(mm) + " " + ap;
+  }
+  function fmtDay(iso){
+    return new Date(iso + "T00:00:00").toLocaleDateString([], {weekday:"long", month:"short", day:"numeric", year:"numeric"});
+  }
+  function visitDate(v){
+    return new Date(v.day + "T" + pad2(Math.floor(v.slot/60)) + ":" + pad2(v.slot % 60) + ":00");
+  }
+  var DAY_MS = 24*60*60*1000;
+
+  var session = null, profile = null, requests = [];
+
+  function showError(msg){
+    var el = $("errBar"); el.textContent = msg; el.style.display = "block";
+  }
+  function clearError(){ $("errBar").style.display = "none"; }
+
+  // ----- boot -----
+  db.auth.getSession().then(function(res){
+    session = (res.data && res.data.session) || null;
+    if(!session){
+      $("signedOut").classList.remove("hidden");
+      return;
+    }
+    $("signedIn").classList.remove("hidden");
+    $("signOutBtn").classList.remove("hidden");
+    return loadProfile().then(loadRequests).then(loadReviewSection);
+  }).catch(function(){
+    $("signedOut").classList.remove("hidden");
+  });
+
+  $("signOutBtn").onclick = function(){
+    db.auth.signOut().then(function(){ location.href = "/"; });
+  };
+
+  function loadProfile(){
+    return rpc("get_my_profile").then(function(rows){
+      profile = (rows && rows.length) ? rows[0] : null;
+      if(profile){
+        $("whoami").textContent = "Hi, " + (profile.display_name || profile.username);
+        $("whoami").classList.remove("hidden");
+      }
+    }).catch(function(){ profile = null; });
+  }
+
+  function loadRequests(){
+    $("loading").classList.remove("hidden");
+    clearError();
+    return rpc("get_my_requests").then(function(rows){
+      requests = rows || [];
+      render();
+    }).catch(function(err){
+      $("loading").classList.add("hidden");
+      if(isMissingFunction(err)){
+        // The backend RPC hasn't been deployed yet; show a friendly state, not an error.
+        $("unavailWrap").classList.remove("hidden");
+      } else {
+        showError("Could not load your bookings right now. Please try again in a bit.");
+      }
+    });
+  }
+
+  function cancellable(r, v){
+    if(v.status === "cancelled") return false;
+    if(r.status === "rejected") return false;
+    return (visitDate(v).getTime() - Date.now()) >= DAY_MS;
+  }
+
+  function visitRow(r, v){
+    var row = document.createElement("div");
+    row.className = "visit";
+    var when = document.createElement("span");
+    when.className = "when";
+    when.textContent = fmtDay(v.day) + " at " + fmtSlot(v.slot);
+    row.appendChild(when);
+
+    if(v.status === "cancelled"){
+      var st = document.createElement("span");
+      st.className = "vstat cancelled"; st.textContent = "Cancelled";
+      row.appendChild(st);
+      return row;
+    }
+    if(cancellable(r, v)){
+      var btn = document.createElement("button");
+      btn.className = "cancelbtn"; btn.textContent = "Cancel visit";
+      btn.onclick = function(){ doCancel(r, v, btn); };
+      row.appendChild(btn);
+    } else {
+      var note = document.createElement("span");
+      note.className = "locknote";
+      var future = visitDate(v).getTime() > Date.now();
+      note.textContent = future ? "Within 24 hours - call or text Megan to change" : "";
+      row.appendChild(note);
+    }
+    return row;
+  }
+
+  function doCancel(r, v, btn){
+    if(!confirm("Cancel your visit on " + fmtDay(v.day) + " at " + fmtSlot(v.slot) + "?")) return;
+    btn.disabled = true; btn.textContent = "Cancelling...";
+    clearError();
+    rpc("cancel_my_visit", {p_visit_id: v.id}).then(function(){
+      return loadRequests();
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = "Cancel visit";
+      if(isMissingFunction(err)){
+        showError("Online cancelling isn't switched on yet. Please text or email Megan to cancel this visit.");
+      } else if(/too late|24 hour|24 hours/i.test(err.message || "")){
+        showError("That visit is now within 24 hours, so it can't be cancelled online. Please reach out to Megan directly.");
+        loadRequests();
+      } else if(/not your visit|not found/i.test(err.message || "")){
+        showError("That visit could not be found on your account.");
+      } else {
+        showError("Could not cancel that visit right now. Please try again.");
+      }
+    });
+  }
+
+  function requestCard(r){
+    var div = document.createElement("div");
+    div.className = "card";
+    var status = r.status || "pending";
+    var top = document.createElement("div");
+    top.className = "top";
+    var petTxt = r.pet_type === "Other" ? (r.pet_type_other || "Other") : r.pet_type;
+    top.innerHTML =
+      '<div class="svc">' + escapeHtml(r.service || "Visit") +
+        ' <small>#' + escapeHtml(r.ref || "") + (petTxt ? (' &middot; ' + escapeHtml(petTxt)) : '') + '</small></div>' +
+      '<span class="badge ' + escapeHtml(status) + '">' + escapeHtml(status) + '</span>';
+    div.appendChild(top);
+
+    if(r.estimated_total != null && Number(r.estimated_total) > 0){
+      var est = document.createElement("div");
+      est.className = "metaline";
+      est.innerHTML = 'Estimated total: <b>$' + escapeHtml(Number(r.estimated_total).toFixed(0)) + '</b> <span style="font-style:italic;">(Megan confirms the final amount)</span>';
+      div.appendChild(est);
+    }
+
+    var visitsWrap = document.createElement("div");
+    visitsWrap.className = "visits";
+    (r.visits || []).slice().sort(function(a,b){
+      return visitDate(a) - visitDate(b);
+    }).forEach(function(v){ visitsWrap.appendChild(visitRow(r, v)); });
+    div.appendChild(visitsWrap);
+    return div;
+  }
+
+  function render(){
+    $("loading").classList.add("hidden");
+    var upcoming = [], past = [];
+    // A request is "upcoming" if it has at least one non-cancelled visit in the future.
+    requests.forEach(function(r){
+      var hasFuture = (r.visits || []).some(function(v){
+        return v.status !== "cancelled" && visitDate(v).getTime() >= Date.now();
+      });
+      (hasFuture ? upcoming : past).push(r);
+    });
+    // Sort upcoming by their soonest future visit
+    function soonest(r){
+      var times = (r.visits || []).filter(function(v){ return v.status !== "cancelled"; })
+        .map(function(v){ return visitDate(v).getTime(); })
+        .filter(function(t){ return t >= Date.now(); });
+      return times.length ? Math.min.apply(null, times) : Infinity;
+    }
+    upcoming.sort(function(a,b){ return soonest(a) - soonest(b); });
+    past.sort(function(a,b){ return (b.created_at || "").localeCompare(a.created_at || ""); });
+
+    if(!requests.length){
+      $("noneWrap").classList.remove("hidden");
+      return;
+    }
+    if(upcoming.length){
+      var ul = $("upcomingList"); ul.innerHTML = "";
+      upcoming.forEach(function(r){ ul.appendChild(requestCard(r)); });
+      $("upcomingWrap").classList.remove("hidden");
+    } else {
+      $("upcomingWrap").classList.add("hidden");
+    }
+    if(past.length){
+      var pl = $("pastList"); pl.innerHTML = "";
+      past.forEach(function(r){ pl.appendChild(requestCard(r)); });
+      $("pastWrap").classList.remove("hidden");
+    } else {
+      $("pastWrap").classList.add("hidden");
+    }
+  }
+
+  // ----- reviews -----
+  var selectedRating = 0;
+  function paintStars(n){
+    Array.prototype.forEach.call($("starPick").children, function(b){
+      b.classList.toggle("on", Number(b.getAttribute("data-n")) <= n);
+    });
+  }
+  function validateReview(){
+    $("reviewSubmit").disabled = !(selectedRating >= 1 && $("reviewBody").value.trim().length >= 4);
+  }
+  Array.prototype.forEach.call($("starPick").children, function(b){
+    b.onclick = function(){
+      selectedRating = Number(b.getAttribute("data-n"));
+      paintStars(selectedRating);
+      validateReview();
+    };
+  });
+  $("reviewBody").addEventListener("input", function(){
+    $("reviewCount").textContent = $("reviewBody").value.length;
+    validateReview();
+  });
+  function showReviewStatus(status){
+    var msg = $("reviewMsg");
+    msg.style.display = "block";
+    msg.className = "reviewmsg" + (status === "approved" ? " ok" : "");
+    if(status === "approved") msg.textContent = "Your review is live on the homepage. Thank you!";
+    else if(status === "hidden") msg.textContent = "This review isn't shown publicly right now. You can edit and resubmit it.";
+    else msg.textContent = "Your review is waiting for Megan to approve it.";
+  }
+  function loadReviewSection(){
+    return rpc("can_i_review").then(function(ok){
+      var eligible = (ok === true) || (Array.isArray(ok) && ok[0] === true);
+      if(!eligible) return;
+      $("reviewWrap").classList.remove("hidden");
+      return rpc("get_my_review").then(function(rows){
+        if(rows && rows.length){
+          var r = rows[0];
+          selectedRating = r.rating; paintStars(r.rating);
+          $("reviewBody").value = r.body || "";
+          $("reviewCount").textContent = ($("reviewBody").value || "").length;
+          $("reviewSubmit").textContent = "Update review";
+          showReviewStatus(r.status);
+          validateReview();
+        }
+      }).catch(function(){});
+    }).catch(function(){ /* not migrated yet — leave hidden */ });
+  }
+  $("reviewSubmit").onclick = function(){
+    var btn = $("reviewSubmit"), orig = btn.textContent;
+    btn.disabled = true; btn.textContent = "Sending...";
+    var msg = $("reviewMsg"); msg.style.display = "none";
+    rpc("submit_review", {p_rating: selectedRating, p_body: $("reviewBody").value.trim()}).then(function(){
+      btn.textContent = "Update review";
+      msg.className = "reviewmsg ok"; msg.style.display = "block";
+      msg.textContent = "Thanks! Your review was sent to Megan for approval.";
+    }).catch(function(err){
+      btn.disabled = false; btn.textContent = orig;
+      msg.className = "reviewmsg bad"; msg.style.display = "block";
+      if(isMissingFunction(err)){
+        msg.textContent = "Reviews aren't switched on yet. Please check back soon.";
+      } else if(err.message && /rating|few words|confirmed booking|signed in/i.test(err.message)){
+        msg.textContent = err.message;
+      } else {
+        msg.textContent = "Could not send your review. Please try again.";
+      }
+    }).then(function(){ validateReview(); });
+  };
+})();
+</script>
+</body>
+</html>

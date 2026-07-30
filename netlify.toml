@@ -24,3 +24,9 @@
   for = "/staff/*"
   [headers.values]
     X-Robots-Tag = "noindex, nofollow"
+
+# The customer account page is private (auth required) — keep it unindexed too.
+[[headers]]
+  for = "/account/*"
+  [headers.values]
+    X-Robots-Tag = "noindex, nofollow"

@@ -6,6 +6,22 @@
 <title>Mimi's Paws | Dog Walking and Pet Visits in Aledo, TX</title>
 <meta name="description" content="Trusted dog walking and pet visits in Aledo, Texas and about 10 miles around. Every walk and visit is 30 minutes. New clients start with a free meet and greet.">
 <meta name="theme-color" content="#FBF3E2">
+<link rel="canonical" href="https://mimispaws.com/">
+<!-- Open Graph (Facebook, iMessage, LinkedIn, neighborhood groups) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mimi's Paws">
+<meta property="og:title" content="Mimi's Paws | Dog Walking &amp; Pet Visits in Aledo, TX">
+<meta property="og:description" content="Neighborhood dog walking and pet visits in Aledo, Texas. Every walk and visit is 30 minutes. New clients start with a free meet and greet, confirmed personally by Megan.">
+<meta property="og:url" content="https://mimispaws.com/">
+<meta property="og:image" content="https://mimispaws.com/photos/pet-2.jpg">
+<meta property="og:image:alt" content="Two happy doodles relaxing together in a grassy yard">
+<meta property="og:locale" content="en_US">
+<!-- Twitter / X -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Mimi's Paws | Dog Walking &amp; Pet Visits in Aledo, TX">
+<meta name="twitter:description" content="Neighborhood dog walking and pet visits in Aledo, Texas. Every walk and visit is 30 minutes. New clients start with a free meet and greet.">
+<meta name="twitter:image" content="https://mimispaws.com/photos/pet-2.jpg">
+<meta name="twitter:image:alt" content="Two happy doodles relaxing together in a grassy yard">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%234C7A52'/%3E%3Cg fill='%23FBF3E2'%3E%3Ccircle cx='22' cy='24' r='5'/%3E%3Ccircle cx='42' cy='24' r='5'/%3E%3Ccircle cx='16' cy='36' r='4.5'/%3E%3Ccircle cx='48' cy='36' r='4.5'/%3E%3Cellipse cx='32' cy='42' rx='11' ry='8.5'/%3E%3C/g%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -100,7 +116,11 @@
   .reviews-empty h3{font-family:'Baloo 2',sans-serif;font-size:22px;color:var(--ink);margin-bottom:8px;}
   .reviews-empty p{color:var(--muted);}
   .reviews-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:18px;}
-  <!-- REVIEW CARDS: once real reviews exist, add .review-card items here (or via JS) and remove reviews-empty -->
+  .review-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;gap:10px;}
+  .review-card .rstars{color:var(--gold);font-size:16px;letter-spacing:2px;}
+  .review-card .rstars .off{color:var(--line);}
+  .review-card .rbody{color:var(--ink);font-size:15px;line-height:1.55;}
+  .review-card .rname{color:var(--muted);font-size:13.5px;font-weight:700;margin-top:auto;}
 
   footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0;}
   .foot-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
@@ -267,6 +287,7 @@
       <a class="navlink" href="#faq">FAQs</a>
       <a class="navlink" href="#reviews">Reviews</a>
       <span class="whoami" id="whoami" style="display:none;"></span>
+      <a class="navlink" id="accountLink" href="/account/" style="display:none;">My bookings</a>
       <button class="navlink signout" id="signOutBtn" style="display:none;">Sign out</button>
       <a class="btn" id="signInBtn" href="/signup/?signin=1">Sign In</a>
     </nav>
@@ -492,13 +513,11 @@
   <section id="reviews">
     <div class="eyebrow">Reviews</div>
     <h2 class="section-title">What neighbors say</h2>
-    <div class="reviews-empty">
+    <div class="reviews-empty" id="reviewsEmpty">
       <h3>We are just getting started.</h3>
       <p>Book a visit and be our first review! Real reviews will show up right here as they come in.</p>
     </div>
-    <div class="reviews-grid" id="reviewsGrid">
-      <!-- REVIEW CARDS: add real reviews here later as simple cards with a name, a short quote, and a star rating. -->
-    </div>
+    <div class="reviews-grid" id="reviewsGrid"></div>
   </section>
 </main>
 
@@ -583,6 +602,35 @@
     if(i===1) return "Tomorrow, "+d.toLocaleDateString([],{month:"short",day:"numeric"});
     return d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"});
   }
+  function escapeHtml(s){
+    return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  // ----- reviews (public, approved only) -----
+  function starRow(n){
+    n = Math.max(0, Math.min(5, Math.round(n)));
+    var out = "";
+    for(var i=1;i<=5;i++){ out += i<=n ? "&#9733;" : '<span class="off">&#9733;</span>'; }
+    return out;
+  }
+  function loadReviews(){
+    var grid = $("reviewsGrid");
+    if(!grid) return;
+    rpc("get_reviews").then(function(rows){
+      if(!rows || !rows.length) return;              // keep the "just getting started" state
+      grid.innerHTML = "";
+      rows.forEach(function(r){
+        var card = document.createElement("div");
+        card.className = "review-card";
+        card.innerHTML =
+          '<div class="rstars" aria-label="' + r.rating + ' out of 5">' + starRow(r.rating) + '</div>' +
+          '<div class="rbody">' + escapeHtml(r.body) + '</div>' +
+          '<div class="rname">&mdash; ' + escapeHtml(r.display_name || "A happy client") + '</div>';
+        grid.appendChild(card);
+      });
+      var empty = $("reviewsEmpty");
+      if(empty) empty.style.display = "none";
+    }).catch(function(){ /* not migrated yet — leave the empty state */ });
+  }
   function validEmail(s){ return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$/.test(s); }
   function validPhone(s){ var d=s.replace(/\D/g,""); return d.length>=10 && d.length<=15; }
 
@@ -650,12 +698,14 @@
     var el = document.getElementById("whoami");
     var out = document.getElementById("signOutBtn");
     var inb = document.getElementById("signInBtn");
+    var acct = document.getElementById("accountLink");
     var foot = document.getElementById("footAuth");
     if(profile){
       el.textContent = "Hi, " + (profile.display_name || profile.username);
       el.style.display = "inline";
       out.style.display = "inline";
       inb.style.display = "none";
+      if(acct) acct.style.display = "inline";
       if(foot){ foot.textContent = "Book a visit"; foot.href = "/signup/"; }
       if(!document.getElementById("mgName").value) document.getElementById("mgName").value = profile.display_name || "";
       if(!document.getElementById("mgEmail").value) document.getElementById("mgEmail").value = profile.email || "";
@@ -672,6 +722,7 @@
       el.style.display = "none";
       out.style.display = "none";
       inb.style.display = "inline-block";
+      if(acct) acct.style.display = "none";
     }
   }
   document.getElementById("signOutBtn").onclick = function(){
@@ -694,30 +745,6 @@
     daySel.appendChild(opt);
   }
   selDay = daySel.value;
-
-  // grey out the days Megan has marked off
-  function loadDaysOff(){
-    var end = new Date(now); end.setDate(end.getDate()+13);
-    return rpc("get_days_off", {p_from: toISO(now), p_to: toISO(end)}).then(function(rows){
-      var off = {};
-      (rows||[]).forEach(function(r){
-        var v = (r!==null && typeof r==="object") ? (r.day!=null ? r.day : r.get_days_off) : r;
-        off[v]=true;
-      });
-      var moved = false;
-      Array.prototype.forEach.call(daySel.options, function(o){
-        o.disabled = !!off[o.value];
-        if(o.disabled && / \(off\)$/.test(o.textContent)===false) o.textContent += " (off)";
-      });
-      if(off[selDay]){
-        for(var i=0;i<daySel.options.length;i++){
-          if(!daySel.options[i].disabled){ daySel.selectedIndex=i; selDay=daySel.value; moved=true; break; }
-        }
-        if(moved) loadSlots();
-      }
-    }).catch(function(){});
-  }
-  loadDaysOff();
 
   function loadSlots(){
     selSlot = null;
@@ -752,6 +779,7 @@
   }
   daySel.onchange=function(){ selDay=daySel.value; loadSlots(); };
   loadSlots();
+  loadReviews();
 
   renderPetTypes();
   $("mgPetOther").addEventListener("input", function(){ renderPetTypes(); validate(); });
@@ -798,11 +826,9 @@
       btn.disabled=false; btn.textContent="Request Meet and Greet";
       var m=$("mgErr"); m.style.display="block";
       m.textContent = /slot taken/i.test(err.message) ? "That time was just taken. Pick another time." :
-                      /day unavailable/i.test(err.message) ? "Megan just marked that day as off. Pick another day." :
                       /rate limited/i.test(err.message) ? "Too many requests from this connection. Try again in an hour." :
                       "Something went wrong. Check your info and try again.";
       if(/slot taken/i.test(err.message)) loadSlots();
-      if(/day unavailable/i.test(err.message)) loadDaysOff();
     });
   };
 })();

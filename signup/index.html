@@ -73,6 +73,31 @@
   .day.sel .dw,.day.sel .dn{color:#fff;}
   .day.full{opacity:.4;cursor:not-allowed;}
   .day .cnt{position:absolute;top:-7px;right:-7px;background:var(--gold);color:#fff;font-size:11px;font-weight:800;min-width:19px;height:19px;border-radius:999px;display:flex;align-items:center;justify-content:center;padding:0 4px;}
+  .day.more{min-width:auto;padding:13px 14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--grass-dark);border-style:dashed;}
+  .day.more .dw{color:var(--grass-dark);}
+  .day.more .dn{font-size:15px;}
+
+  .slotdaylabel{font-family:'Baloo 2',sans-serif;font-size:15px;color:var(--grass-dark);margin:14px 0 -2px;}
+
+  /* popup calendar */
+  .cal{background:var(--card);border-radius:var(--radius);padding:20px;max-width:340px;width:100%;border:1px solid var(--line);text-align:left;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;}
+  .cal-head .mlabel{font-family:'Baloo 2',sans-serif;font-size:17px;color:var(--ink);}
+  .cal-nav{background:var(--card);border:1px solid var(--line);color:var(--grass-dark);width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:800;cursor:pointer;line-height:1;}
+  .cal-nav:hover:not(:disabled){background:var(--grass-soft);border-color:var(--grass);}
+  .cal-nav:disabled{opacity:.3;cursor:not-allowed;}
+  .cal-dow{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:6px;}
+  .cal-dow span{text-align:center;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;}
+  .cal-cell{aspect-ratio:1;border:1px solid var(--line);background:var(--cream);border-radius:9px;font-family:'Nunito Sans',sans-serif;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;position:relative;transition:.1s;}
+  .cal-cell:hover:not(:disabled){border-color:var(--grass);background:var(--grass-soft);}
+  .cal-cell:disabled{opacity:.25;cursor:not-allowed;background:transparent;border-color:transparent;}
+  .cal-cell.blank{border:none;background:none;cursor:default;}
+  .cal-cell.today{border-color:var(--gold);}
+  .cal-cell.viewing{border-color:var(--grass);background:var(--grass);color:#fff;}
+  .cal-cell .picked{position:absolute;bottom:3px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:var(--gold);}
+  .cal-cell.viewing .picked{background:#fff;}
+  .cal-foot{margin-top:14px;text-align:center;}
 
   .slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px;}
   .slot{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px 6px;cursor:pointer;text-align:center;font-weight:700;color:var(--ink);font-size:13.5px;transition:.12s;}
@@ -107,6 +132,7 @@
   .field input,.field textarea,.field select{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);}
   .field input:focus,.field textarea:focus,.field select:focus{outline:2px solid var(--grass);outline-offset:1px;border-color:var(--grass);}
   .fieldnote{font-size:12.5px;color:var(--muted);margin-top:5px;}
+  .fieldnote.warn{color:var(--leather);font-weight:700;}
   .charcount{font-size:12px;color:var(--muted);text-align:right;margin-top:4px;}
   .summary{font-size:14px;color:var(--muted);margin-bottom:16px;padding-bottom:16px;border-bottom:1px solid var(--line);}
   .summary b{color:var(--ink);}
@@ -117,8 +143,6 @@
   .btn.ghost:hover{background:var(--grass-soft);}
   .hint{font-size:12.5px;color:var(--muted);margin-top:8px;text-align:center;}
   .errmsg{color:var(--err);font-size:13px;margin-top:8px;text-align:center;display:none;font-weight:700;}
-  .okmsg{color:var(--grass-dark);font-size:13px;margin-top:8px;text-align:center;display:none;font-weight:700;}
-  .settingsplit{border:none;border-top:1px solid var(--line);margin:22px 0 18px;}
 
   .confirm{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:32px;max-width:460px;text-align:center;}
   .confirm .check{width:52px;height:52px;border-radius:50%;background:var(--grass);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 14px;}
@@ -158,7 +182,7 @@
     </a>
     <div class="headright">
       <span class="whoami hidden" id="whoami"></span>
-      <button class="homelink hidden" id="settingsLink">My account</button>
+      <a class="homelink hidden" id="accountLink" href="/account/">My bookings</a>
       <button class="homelink hidden" id="signOutBtn">Sign out</button>
       <button class="homelink" id="signInLink">Sign in</button>
       <a class="homelink" href="/">&larr; Back to site</a>
@@ -227,43 +251,6 @@
     </div>
   </section>
 
-  <!-- Account settings -->
-  <section id="settingsSection" class="hidden">
-    <div class="auth">
-      <h2 style="font-family:'Baloo 2',sans-serif;font-size:22px;">My account</h2>
-      <p style="color:var(--muted);font-size:13.5px;margin:2px 0 18px;">Signed in as <b id="setUsername"></b></p>
-      <div class="field">
-        <label for="setName">Your name</label>
-        <input id="setName" type="text" maxlength="80" autocomplete="name">
-      </div>
-      <div class="field">
-        <label for="setEmail">Email</label>
-        <input id="setEmail" type="email" maxlength="120" autocomplete="email">
-        <div class="fieldnote">Where Megan reaches you. Your username and sign in stay the same.</div>
-      </div>
-      <div class="field">
-        <label for="setPhone">Phone number</label>
-        <input id="setPhone" type="tel" maxlength="20" autocomplete="tel">
-      </div>
-      <button class="btn" id="saveProfileBtn">Save changes</button>
-      <p class="errmsg" id="setErr"></p>
-      <p class="okmsg" id="setOk">Saved!</p>
-
-      <hr class="settingsplit">
-
-      <div class="field">
-        <label for="setPass">New password</label>
-        <input id="setPass" type="password" autocomplete="new-password">
-        <div class="fieldnote">At least 8 characters.</div>
-      </div>
-      <button class="btn ghost" id="savePassBtn">Update password</button>
-      <p class="errmsg" id="passErr"></p>
-      <p class="okmsg" id="passOk">Password updated!</p>
-
-      <div class="guestline"><button class="link" id="settingsBack">&larr; Back to booking</button></div>
-    </div>
-  </section>
-
   <!-- Booking flow -->
   <div id="bookingFlow">
 
@@ -307,7 +294,8 @@
           <label for="fCity">City</label>
           <input id="fCity" type="text" maxlength="80" autocomplete="address-level2">
         </div>
-        <div class="fieldnote" style="margin:-4px 0 18px;">Megan needs your contact info to confirm, and your address so she knows where your pet is.</div>
+        <div class="fieldnote" style="margin:-4px 0 4px;">Megan needs your contact info to confirm, and your address so she knows where your pet is.</div>
+        <div class="fieldnote" id="distanceNote" style="margin:0 0 18px;"></div>
 
         <div class="field">
           <label>Pets on this visit</label>
@@ -341,6 +329,7 @@
       <p style="color:var(--muted);font-size:14px;margin-bottom:14px;" id="visitHelp">Every walk and visit is 30 minutes. Tap a day, then tap every time you want. You can add times across as many days as you need.</p>
       <div class="days" id="dayGrid"></div>
       <div id="slotArea">
+        <div class="slotdaylabel" id="slotDayLabel"></div>
         <div class="loading hidden" id="slotLoading">Checking open times...</div>
         <div class="slots" id="slotGrid"></div>
       </div>
@@ -382,11 +371,26 @@
       <h3>Request sent!</h3>
       <div class="details" id="confirmDetails"></div>
       <p class="note">Megan will reach out at the contact you gave to confirm.</p>
+      <div id="calLinks" style="margin-top:16px;"></div>
       <p style="margin-top:14px;"><button class="link" id="bookAnother">Book something else</button></p>
     </div>
   </section>
 
 </main>
+
+<!-- Popup date picker calendar -->
+<div class="modal-bg" id="calModal">
+  <div class="cal">
+    <div class="cal-head">
+      <button class="cal-nav" id="calPrev" aria-label="Previous month">&#8249;</button>
+      <span class="mlabel" id="calMonthLabel"></span>
+      <button class="cal-nav" id="calNext" aria-label="Next month">&#8250;</button>
+    </div>
+    <div class="cal-dow"><span>Su</span><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span></div>
+    <div class="cal-grid" id="calGrid"></div>
+    <div class="cal-foot"><button class="link" id="calClose">Close</button></div>
+  </div>
+</div>
 
 <!-- Account promo for guests -->
 <div class="modal-bg" id="acctModal">
@@ -447,9 +451,17 @@
   }
   function rpc(name, args){
     return db.rpc(name, args || {}).then(function(res){
-      if(res.error){ var e = new Error(res.error.message || "request failed"); throw e; }
+      if(res.error){
+        var e = new Error(res.error.message || "request failed");
+        e.code = res.error.code; e.details = res.error.details;
+        throw e;
+      }
       return res.data;
     });
+  }
+  // PostgREST returns PGRST202 when no function matches the argument signature.
+  function isMissingFunction(err){
+    return err && (err.code === "PGRST202" || /could not find the function/i.test(err.message || ""));
   }
 
   function pad2(n){ return n < 10 ? "0"+n : ""+n; }
@@ -484,16 +496,17 @@
   var viewDay = null;                 // day whose slots are on screen
   var picks = {};                     // { "2026-07-25": Set-like {600:true} }
   var takenCache = {};                // day -> {slot:true}
-  var daysOff = {};                   // iso day -> true, days Megan has marked off
   var mgDismissed = false;
 
   var EXTRA_PET_FEE = 5;
   var MED_FEE = 5;
   var TRAVEL_FEE = 5;
-  var TRAVEL_FREE_MILES = 10;
-  // Aledo, TX post office, the center of the service area
-  var HOME = { lat: 32.6957, lon: -97.6022 };
-  var travel = { miles: null, fee: 0, key: "" };
+  var SERVICE_RADIUS_MI = 10;
+  // 412 Old Annetta Rd, Aledo, TX 76008 (the Aledo post office), geocoded via OpenStreetMap Nominatim
+  var SERVICE_ORIGIN = { lat: 32.697379, lon: -97.608397 };
+  var distance = { status:"idle", miles:null, over:false }; // status: idle | checking | ok | error
+  var geocodeCache = {};
+  var geocodeTimer = null;
   var SERVICES = [
     {id:"meet",  name:"Meet and Greet", tag:"Start here", price:0,  priceLabel:"Free", desc:"A free 30 minute hello so Megan can meet you and your pet before regular visits start."},
     {id:"walk",  name:"Pet Walking",    tag:"30 minutes", price:25, priceLabel:"$25 per visit", desc:"A real 30 minute walk around the neighborhood at your pet's pace."},
@@ -505,9 +518,9 @@
     var signedIn = !!session;
     $("whoami").classList.toggle("hidden", !(signedIn && profile));
     if(signedIn && profile) $("whoami").textContent = "Hi, " + (profile.display_name || profile.username);
-    $("settingsLink").classList.toggle("hidden", !(signedIn && profile));
     $("signOutBtn").classList.toggle("hidden", !signedIn);
     $("signInLink").classList.toggle("hidden", signedIn);
+    $("accountLink").classList.toggle("hidden", !(signedIn && profile));
     $("guestPrompt").style.display = signedIn ? "none" : "block";
   }
 
@@ -549,7 +562,7 @@
       if(r.city && !$("fCity").value) $("fCity").value = r.city;
       validatePet();
       validateDetails();
-      scheduleTravelCheck();
+      scheduleDistanceCheck();
     }).catch(function(){});
   }
 
@@ -566,7 +579,6 @@
     $("authSection").classList.remove("hidden");
     $("bookingFlow").classList.add("hidden");
     $("confirmSection").classList.add("hidden");
-    $("settingsSection").classList.add("hidden");
     (tab === "signup" ? $("tabSignUp") : $("tabSignIn")).onclick();
     window.scrollTo({top:0});
   }
@@ -574,63 +586,7 @@
     $("authSection").classList.add("hidden");
     $("bookingFlow").classList.remove("hidden");
     $("confirmSection").classList.add("hidden");
-    $("settingsSection").classList.add("hidden");
   }
-  function showSettings(){
-    if(!profile) return;
-    $("authSection").classList.add("hidden");
-    $("bookingFlow").classList.add("hidden");
-    $("confirmSection").classList.add("hidden");
-    $("settingsSection").classList.remove("hidden");
-    $("setUsername").textContent = "@" + profile.username;
-    $("setName").value = profile.display_name || "";
-    $("setEmail").value = profile.email || "";
-    $("setPhone").value = profile.phone || "";
-    $("setPass").value = "";
-    ["setErr","setOk","passErr","passOk"].forEach(function(id){ $(id).style.display = "none"; });
-    window.scrollTo({top:0});
-  }
-  $("settingsLink").onclick = showSettings;
-  $("settingsBack").onclick = showBooking;
-
-  $("saveProfileBtn").onclick = function(){
-    var name = $("setName").value.trim(), em = $("setEmail").value.trim(), ph = $("setPhone").value.trim();
-    var err = $("setErr"), ok = $("setOk");
-    err.style.display = "none"; ok.style.display = "none";
-    function fail(m){ err.textContent = m; err.style.display = "block"; }
-    if(name.length < 2) return fail("Enter your name.");
-    if(!validEmail(em)) return fail("Enter a real email address.");
-    if(!validPhone(ph)) return fail("Enter a phone number Megan can reach you at.");
-    var btn = $("saveProfileBtn"); btn.disabled = true; btn.textContent = "Saving...";
-    rpc("update_my_profile", {p_display: name, p_email: em, p_phone: ph}).then(function(rows){
-      profile = rows[0];
-      setAuthUI();
-      ok.style.display = "block";
-    }).catch(function(e){
-      fail((e.message || "Could not save. Try again.").replace(/^.*?:\s*/, ""));
-    }).then(function(){
-      btn.disabled = false; btn.textContent = "Save changes";
-    });
-  };
-
-  $("savePassBtn").onclick = function(){
-    var pw = $("setPass").value;
-    var err = $("passErr"), ok = $("passOk");
-    err.style.display = "none"; ok.style.display = "none";
-    if(pw.length < 8){ err.textContent = "Password needs at least 8 characters."; err.style.display = "block"; return; }
-    var btn = $("savePassBtn"); btn.disabled = true; btn.textContent = "Updating...";
-    db.auth.updateUser({password: pw}).then(function(res){
-      if(res.error) throw res.error;
-      $("setPass").value = "";
-      ok.style.display = "block";
-    }).catch(function(e){
-      err.textContent = /same.*password/i.test(e.message || "") ?
-        "That is already your password." : "Could not update the password. Try again.";
-      err.style.display = "block";
-    }).then(function(){
-      btn.disabled = false; btn.textContent = "Update password";
-    });
-  };
 
   $("signInLink").onclick = function(){ showAuth("signin"); };
   $("promptSignIn").onclick = function(){ showAuth("signin"); };
@@ -764,50 +720,77 @@
     mgDismissed = true; updateMgNote();
   };
 
-  // ----- distance calculator (travel fee) -----
-  function haversineMiles(lat1, lon1, lat2, lon2){
+  // ----- distance check (7.5) -----
+  // Straight line miles, Haversine formula.
+  function milesBetween(lat1, lon1, lat2, lon2){
+    var R = 3958.8;
     var toRad = function(d){ return d * Math.PI / 180; };
     var dLat = toRad(lat2 - lat1), dLon = toRad(lon2 - lon1);
     var a = Math.sin(dLat/2)*Math.sin(dLat/2) +
             Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
-    return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
   }
-  function updateTravel(){
-    var street = $("fStreet").value.trim(), city = $("fCity").value.trim();
+  function renderDistanceNote(){
+    var el = $("distanceNote");
+    if(!el) return;
+    var txt = "", warn = false;
+    if(distance.status === "checking"){
+      txt = "Checking distance from Aledo...";
+    } else if(distance.status === "ok"){
+      if(distance.over){
+        txt = "About " + distance.miles.toFixed(1) + " miles from Aledo, outside the 10 mile service area. A $" + TRAVEL_FEE + " travel fee applies per visit.";
+        warn = true;
+      } else {
+        txt = "About " + distance.miles.toFixed(1) + " miles from Aledo, within the standard service area.";
+      }
+    } else if(distance.status === "error"){
+      txt = "Could not check that address automatically. Megan will confirm if a travel fee applies.";
+    }
+    el.textContent = txt;
+    el.classList.toggle("warn", warn);
+  }
+  function scheduleDistanceCheck(){
+    clearTimeout(geocodeTimer);
+    var street = $("fStreet").value.trim();
+    var city = $("fCity").value.trim();
     if(street.length < 3 || city.length < 2){
-      travel.key = ""; travel.miles = null; travel.fee = 0;
+      distance = { status:"idle", miles:null, over:false };
+      renderDistanceNote();
       updatePriceEstimate();
       return;
     }
-    var key = (street + ", " + city).toLowerCase();
-    if(key === travel.key) return;
-    travel.key = key;
-    // Free US Census geocoder, no API key, works from the browser.
-    var url = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" +
-              "?benchmark=Public_AR_Current&format=json&address=" +
-              encodeURIComponent(street + ", " + city + ", TX");
-    fetch(url).then(function(r){ return r.json(); }).then(function(j){
-      if(travel.key !== key) return; // the address changed while we were looking it up
-      var m = j && j.result && j.result.addressMatches && j.result.addressMatches[0];
-      if(!m || !m.coordinates){ travel.miles = null; travel.fee = 0; updatePriceEstimate(); return; }
-      var miles = haversineMiles(HOME.lat, HOME.lon, m.coordinates.y, m.coordinates.x);
-      travel.miles = Math.round(miles * 10) / 10;
-      travel.fee = miles > TRAVEL_FREE_MILES ? TRAVEL_FEE : 0;
-      updatePriceEstimate();
-    }).catch(function(){
-      if(travel.key !== key) return;
-      travel.miles = null; travel.fee = 0;
-      updatePriceEstimate();
-    });
+    distance = { status:"checking", miles:null, over:false };
+    renderDistanceNote();
+    geocodeTimer = setTimeout(function(){ checkDistance(street, city); }, 900);
   }
-  var travelTimer = null;
-  function scheduleTravelCheck(){
-    clearTimeout(travelTimer);
-    travelTimer = setTimeout(updateTravel, 800);
+  function checkDistance(street, city){
+    var key = (street + ", " + city + ", TX").toLowerCase();
+    if(geocodeCache[key]){ applyDistanceResult(key, geocodeCache[key]); return; }
+    var q = encodeURIComponent(street + ", " + city + ", TX");
+    fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=us&q=" + q)
+      .then(function(r){ return r.json(); })
+      .then(function(rows){
+        if(!rows || !rows.length) throw new Error("no match");
+        var lat = parseFloat(rows[0].lat), lon = parseFloat(rows[0].lon);
+        var miles = milesBetween(SERVICE_ORIGIN.lat, SERVICE_ORIGIN.lon, lat, lon);
+        var result = { status:"ok", miles:miles, over: miles > SERVICE_RADIUS_MI };
+        geocodeCache[key] = result;
+        applyDistanceResult(key, result);
+      })
+      .catch(function(){
+        applyDistanceResult(key, { status:"error", miles:null, over:false });
+      });
   }
-  ["fStreet","fCity"].forEach(function(id){
-    $(id).addEventListener("input", scheduleTravelCheck);
-  });
+  function applyDistanceResult(key, result){
+    // ignore stale responses if the address changed while the request was in flight
+    var current = ($("fStreet").value.trim() + ", " + $("fCity").value.trim() + ", TX").toLowerCase();
+    if(current !== key) return;
+    distance = result;
+    renderDistanceNote();
+    updatePriceEstimate();
+  }
+  $("fStreet").addEventListener("input", scheduleDistanceCheck);
+  $("fCity").addEventListener("input", scheduleDistanceCheck);
 
   // ----- pricing (7.4) -----
   function estimatePricing(){
@@ -815,13 +798,14 @@
     if(selSvc.id === "meet") return { free:true };
     var extraPets = Math.max(0, totalPetCount() - 1);
     var medsOn = !!$("petMeds").value.trim();
-    var perVisit = selSvc.price + extraPets*EXTRA_PET_FEE + (medsOn ? MED_FEE : 0) + travel.fee;
+    var travelOn = distance.status === "ok" && distance.over;
+    var perVisit = selSvc.price + extraPets*EXTRA_PET_FEE + (medsOn ? MED_FEE : 0) + (travelOn ? TRAVEL_FEE : 0);
     var visits = totalPicks();
     return {
       free:false, base:selSvc.price,
       extraPets:extraPets, extraPetFee:extraPets*EXTRA_PET_FEE,
       medsOn:medsOn, medFee:medsOn ? MED_FEE : 0,
-      travelMiles:travel.miles, travelFee:travel.fee,
+      travelOn:travelOn, travelFee:travelOn ? TRAVEL_FEE : 0, travelMiles:distance.miles,
       perVisit:perVisit, visits:visits, total:perVisit*visits
     };
   }
@@ -839,21 +823,21 @@
     if(p.medsOn){
       rows += '<div class="pline"><span>Administering medication</span><span>+$'+p.medFee+'</span></div>';
     }
-    if(p.travelFee > 0){
-      rows += '<div class="pline"><span>Travel fee (about '+p.travelMiles+' miles from Aledo)</span><span>+$'+p.travelFee+'</span></div>';
+    if(p.travelOn){
+      rows += '<div class="pline"><span>Beyond 10 miles of Aledo (~'+p.travelMiles.toFixed(1)+' mi)</span><span>+$'+p.travelFee+'</span></div>';
     }
     if(p.visits > 0){
       rows += '<div class="ptotal"><span>$'+p.perVisit+' &times; '+p.visits+' visit'+(p.visits === 1 ? "" : "s")+'</span><span>$'+p.total+'</span></div>';
     } else {
       rows += '<div class="ptotal"><span>Per visit</span><span>$'+p.perVisit+'</span></div>';
     }
-    if(p.travelMiles == null){
-      rows += '<div class="pnote">Estimate only, nothing is charged online. Megan confirms the final total, and a travel fee may apply beyond '+TRAVEL_FREE_MILES+' miles of Aledo.</div>';
-    } else if(p.travelFee > 0){
-      rows += '<div class="pnote">Estimate only, nothing is charged online. Megan confirms the final total.</div>';
-    } else {
-      rows += '<div class="pnote">Estimate only, nothing is charged online. Your address is about '+p.travelMiles+' miles from Aledo, inside the service area, so there is no travel fee.</div>';
+    var note = "Estimate only, nothing is charged online. Megan confirms the final total.";
+    if(distance.status === "error"){
+      note = "Estimate only, nothing is charged online. Distance could not be checked automatically, so a travel fee may still apply beyond 10 miles of Aledo. Megan confirms the final total.";
+    } else if(distance.status === "idle"){
+      note = "Estimate only, nothing is charged online. Enter your address above to check if a travel fee applies. Megan confirms the final total.";
     }
+    rows += '<div class="pnote">'+note+' Distance estimates by OpenStreetMap.</div>';
     return rows;
   }
   function updatePriceEstimate(){
@@ -957,17 +941,15 @@
     pet.other = $("petOther").value.trim();
     pet.weight = $("petWeight").value.trim();
     pet.meds = $("petMeds").value.trim();
-    updateTravel();
     $("visitSection").classList.remove("hidden");
     renderDayStrip();
-    loadDaysOff().then(function(){
-      renderDayStrip();
-      if(daysOff[viewDay]) renderSlots();
-    });
+    renderSlots();
     $("visitSection").scrollIntoView({behavior:"smooth", block:"start"});
   };
 
   // ----- visit builder (7.3) -----
+  var MAX_DAYS_AHEAD = 60;    // customers can book up to ~2 months out
+  var calMonth = null;        // first-of-month Date currently shown in the popup calendar
   function pickCount(day){
     return picks[day] ? Object.keys(picks[day]).length : 0;
   }
@@ -988,55 +970,89 @@
       return set;
     }).catch(function(){ return {}; });
   }
-  function loadDaysOff(){
+  function setViewDay(iso){
+    viewDay = iso;
+    renderDayStrip();
+    renderSlots();
+  }
+  function stripDays(){
     var iso0 = todayISO();
-    return rpc("get_days_off", {p_from: iso0, p_to: addDaysISO(iso0, 13)}).then(function(rows){
-      daysOff = {};
-      (rows || []).forEach(function(r){
-        var v = (r !== null && typeof r === "object") ? (r.day != null ? r.day : r.get_days_off) : r;
-        daysOff[v] = true;
-      });
-    }).catch(function(){ daysOff = {}; });
+    var days = [];
+    for(var i = 0; i < 14; i++){ days.push(addDaysISO(iso0, i)); }
+    // if a far-out day was picked from the calendar, keep it visible in the strip
+    if(viewDay && days.indexOf(viewDay) === -1){ days.push(viewDay); days.sort(); }
+    return days;
   }
   function renderDayStrip(){
+    if(!viewDay) viewDay = todayISO();
     var g = $("dayGrid"); g.innerHTML = "";
-    var iso0 = todayISO();
-    for(var i = 0; i < 14; i++){
-      (function(iso){
-        var b = document.createElement("button");
-        var isSel = viewDay === iso;
-        var off = !!daysOff[iso];
-        b.className = "day" + (isSel ? " sel" : "") + (off ? " full" : "");
-        var cnt = pickCount(iso);
-        b.innerHTML = '<div class="dw">'+(off ? "Off" : dayRelLabel(iso))+'</div><div class="dn">'+dayDateLabel(iso)+'</div>' +
-                      (cnt ? '<span class="cnt">'+cnt+'</span>' : '');
-        if(off){
-          b.disabled = true;
-          b.title = "Megan is off this day";
-        } else {
-          b.onclick = function(){ viewDay = iso; renderDayStrip(); renderSlots(); };
-        }
-        g.appendChild(b);
-      })(addDaysISO(iso0, i));
+    stripDays().forEach(function(iso){
+      var b = document.createElement("button");
+      var isSel = viewDay === iso;
+      b.className = "day" + (isSel ? " sel" : "");
+      var cnt = pickCount(iso);
+      b.innerHTML = '<div class="dw">'+dayRelLabel(iso)+'</div><div class="dn">'+dayDateLabel(iso)+'</div>' +
+                    (cnt ? '<span class="cnt">'+cnt+'</span>' : '');
+      b.onclick = function(){ setViewDay(iso); };
+      g.appendChild(b);
+    });
+    var more = document.createElement("button");
+    more.className = "day more";
+    more.innerHTML = '<div class="dw">More</div><div class="dn">&#128197;</div>';
+    more.setAttribute("aria-label", "Pick another date from a calendar");
+    more.onclick = openCalendar;
+    g.appendChild(more);
+  }
+
+  // ----- popup calendar (up to 60 days out) -----
+  function openCalendar(){
+    var base = viewDay ? new Date(viewDay + "T00:00:00") : new Date();
+    calMonth = new Date(base.getFullYear(), base.getMonth(), 1);
+    renderCalendar();
+    $("calModal").style.display = "flex";
+  }
+  function closeCalendar(){ $("calModal").style.display = "none"; }
+  function renderCalendar(){
+    var today = new Date(todayISO() + "T00:00:00");
+    var maxDay = new Date(todayISO() + "T00:00:00"); maxDay.setDate(maxDay.getDate() + MAX_DAYS_AHEAD);
+    $("calMonthLabel").textContent = calMonth.toLocaleDateString([], {month:"long", year:"numeric"});
+    var firstAllowed = new Date(today.getFullYear(), today.getMonth(), 1);
+    var lastAllowed = new Date(maxDay.getFullYear(), maxDay.getMonth(), 1);
+    $("calPrev").disabled = calMonth <= firstAllowed;
+    $("calNext").disabled = calMonth >= lastAllowed;
+    var grid = $("calGrid"); grid.innerHTML = "";
+    var firstDow = new Date(calMonth.getFullYear(), calMonth.getMonth(), 1).getDay();
+    var daysInMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 0).getDate();
+    for(var i = 0; i < firstDow; i++){
+      var blank = document.createElement("div"); blank.className = "cal-cell blank"; grid.appendChild(blank);
     }
-    if(!viewDay){
-      // start on the first day that is not marked off
-      viewDay = iso0;
-      for(var j = 0; j < 14; j++){
-        var cand = addDaysISO(iso0, j);
-        if(!daysOff[cand]){ viewDay = cand; break; }
-      }
-      renderSlots(); renderDayStrip();
+    for(var d = 1; d <= daysInMonth; d++){
+      (function(dayNum){
+        var cellDate = new Date(calMonth.getFullYear(), calMonth.getMonth(), dayNum);
+        var iso = toISO(cellDate.getFullYear(), cellDate.getMonth(), cellDate.getDate());
+        var cell = document.createElement("button");
+        cell.className = "cal-cell";
+        cell.textContent = dayNum;
+        var disabled = cellDate < today || cellDate > maxDay;
+        if(disabled) cell.disabled = true;
+        if(iso === todayISO()) cell.classList.add("today");
+        if(iso === viewDay) cell.classList.add("viewing");
+        if(pickCount(iso) > 0){ var dot = document.createElement("span"); dot.className = "picked"; cell.appendChild(dot); }
+        if(!disabled){ cell.onclick = function(){ setViewDay(iso); closeCalendar(); }; }
+        grid.appendChild(cell);
+      })(d);
     }
   }
+  $("calPrev").onclick = function(){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()-1, 1); renderCalendar(); };
+  $("calNext").onclick = function(){ calMonth = new Date(calMonth.getFullYear(), calMonth.getMonth()+1, 1); renderCalendar(); };
+  $("calClose").onclick = closeCalendar;
+  $("calModal").onclick = function(e){ if(e.target === $("calModal")) closeCalendar(); };
+
   function renderSlots(){
     var grid = $("slotGrid"); grid.innerHTML = "";
-    var day = viewDay;
-    if(daysOff[day]){
-      grid.innerHTML = '<div class="loading" style="grid-column:1/-1;">Megan is off this day. Try another day.</div>';
-      return;
-    }
+    $("slotDayLabel").textContent = viewDay ? ("Times for " + fmtFull(viewDay)) : "";
     $("slotLoading").classList.remove("hidden");
+    var day = viewDay;
     fetchTaken(day).then(function(taken){
       if(day !== viewDay) return;
       $("slotLoading").classList.add("hidden");
@@ -1130,6 +1146,64 @@
     updatePriceEstimate();
   }
 
+  // ----- add-to-calendar (.ics + Google) -----
+  function icsStamp(iso, min){
+    var h = Math.floor(min/60), mm = min % 60;
+    return iso.replace(/-/g, "") + "T" + pad2(h) + pad2(mm) + "00"; // floating local time
+  }
+  function icsNowUTC(){
+    var d = new Date();
+    function p(n){ return n < 10 ? "0"+n : ""+n; }
+    return d.getUTCFullYear() + p(d.getUTCMonth()+1) + p(d.getUTCDate()) + "T" +
+           p(d.getUTCHours()) + p(d.getUTCMinutes()) + p(d.getUTCSeconds()) + "Z";
+  }
+  function icsEscape(s){ return String(s == null ? "" : s).replace(/([,;\\])/g, "\\$1").replace(/\n/g, "\\n"); }
+  function buildICS(ref, service, visits, location){
+    var stamp = icsNowUTC();
+    var lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Mimi's Paws//Booking//EN","CALSCALE:GREGORIAN"];
+    visits.forEach(function(v, i){
+      lines.push("BEGIN:VEVENT");
+      lines.push("UID:" + ref + "-" + i + "@mimispaws.com");
+      lines.push("DTSTAMP:" + stamp);
+      lines.push("DTSTART:" + icsStamp(v.day, v.slot));
+      lines.push("DTEND:" + icsStamp(v.day, v.slot + 30));
+      lines.push("SUMMARY:" + icsEscape("Mimi's Paws - " + service));
+      lines.push("DESCRIPTION:" + icsEscape("Request #" + ref + ". This is a request pending confirmation by Megan."));
+      if(location) lines.push("LOCATION:" + icsEscape(location));
+      lines.push("END:VEVENT");
+    });
+    lines.push("END:VCALENDAR");
+    return lines.join("\r\n");
+  }
+  function renderCalLinks(ref, service, visits, location){
+    var box = $("calLinks"); box.innerHTML = "";
+    if(!visits || !visits.length) return;
+    var ics = buildICS(ref, service, visits, location);
+    var url = URL.createObjectURL(new Blob([ics], {type:"text/calendar;charset=utf-8"}));
+    var a = document.createElement("a");
+    a.className = "btn ghost"; a.href = url; a.download = "mimispaws-" + ref + ".ics";
+    a.style.cssText = "display:inline-block;width:auto;margin:0 8px 8px 0;";
+    a.textContent = visits.length > 1 ? ("Add all " + visits.length + " to calendar") : "Add to calendar";
+    box.appendChild(a);
+    if(visits.length === 1){
+      var v = visits[0];
+      var g = document.createElement("a");
+      g.className = "btn ghost"; g.target = "_blank"; g.rel = "noopener";
+      g.style.cssText = "display:inline-block;width:auto;margin:0 0 8px 0;";
+      g.href = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" +
+        encodeURIComponent("Mimi's Paws - " + service) +
+        "&dates=" + icsStamp(v.day, v.slot) + "/" + icsStamp(v.day, v.slot + 30) +
+        "&details=" + encodeURIComponent("Request #" + ref + " (pending confirmation by Megan)") +
+        (location ? "&location=" + encodeURIComponent(location) : "");
+      g.textContent = "Add to Google Calendar";
+      box.appendChild(g);
+    }
+    var note = document.createElement("p");
+    note.className = "note"; note.style.marginTop = "4px";
+    note.textContent = "This is a request, not a confirmed appointment yet, so hold the time loosely until Megan confirms.";
+    box.appendChild(note);
+  }
+
   // ----- details + submit -----
   function validateDetails(){
     var name = $("fName").value.trim();
@@ -1150,8 +1224,12 @@
     var ptf = petTypeFields();
     var noteText = $("fNote").value.trim();
     var petLine = totalPetCount() > 1 ? ("Pets: " + petSummaryText() + ".") : "";
-    var comments = [petLine, noteText].filter(function(s){ return s; }).join(" ");
-    rpc("create_request", {
+    var distLine = (selSvc.id !== "meet" && distance.status === "ok") ?
+      ("Distance from Aledo: ~" + distance.miles.toFixed(1) + " mi" + (distance.over ? " (beyond 10 mi, travel fee applies)." : ".")) : "";
+    var comments = [petLine, distLine, noteText].filter(function(s){ return s; }).join(" ");
+    var est = estimatePricing();
+    var estimatedTotal = est ? (est.free ? 0 : est.total) : null;
+    var args = {
       p_service: selSvc.name,
       p_pet_type: ptf.type,
       p_pet_type_other: ptf.other,
@@ -1167,13 +1245,21 @@
       p_utm: getUtm(),
       p_street: $("fStreet").value.trim(),
       p_city: $("fCity").value.trim()
-    }).then(function(rows){
+    };
+    rpc("create_request", args).then(function(rows){
       var b = rows[0];
+      // Best-effort: store the price estimate so staff sees it without recomputing.
+      // Uses a separate set-once RPC, so a missing migration never blocks booking.
+      if(estimatedTotal != null && b && b.ref){
+        rpc("set_request_estimate", {p_ref: b.ref, p_total: estimatedTotal}).catch(function(){});
+      }
       var lines = visits.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
       $("confirmDetails").innerHTML =
         "<b>Service</b> &nbsp;" + escapeHtml(b.service) + "<br>" +
         "<b>Times</b> &nbsp;&nbsp;&nbsp;" + lines.map(escapeHtml).join("<br><span style='opacity:0'>_</span>") + "<br>" +
         "<b>Ref</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#" + escapeHtml(b.ref);
+      var loc = [$("fStreet").value.trim(), $("fCity").value.trim()].filter(Boolean).join(", ");
+      renderCalLinks(b.ref, b.service, visits, loc);
       $("bookingFlow").classList.add("hidden");
       $("heroSection").classList.add("hidden");
       $("confirmSection").classList.remove("hidden");
@@ -1194,14 +1280,6 @@
       if(/slot taken/i.test(msg)){
         m.textContent = "One of your times was just taken by someone else. It has been refreshed, pick a replacement.";
         takenCache = {}; renderSlots();
-      } else if(/day unavailable/i.test(msg)){
-        m.textContent = "Megan just marked one of your days as off. Those days are now greyed out, pick a replacement.";
-        loadDaysOff().then(function(){
-          sortedPicks().forEach(function(p){
-            if(daysOff[p.day]){ delete picks[p.day]; }
-          });
-          renderBasket(); renderDayStrip(); renderSlots();
-        });
       } else if(/rate limited/i.test(msg)){
         m.textContent = "Too many requests from this connection. Try again in an hour.";
       } else {
@@ -1216,7 +1294,6 @@
   // ----- boot -----
   renderServices();
   renderPetTypes();
-  loadDaysOff();
 
   db.auth.getSession().then(function(res){
     session = (res.data && res.data.session) || null;

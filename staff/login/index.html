@@ -56,8 +56,11 @@
   .card .who{font-family:'Baloo 2',sans-serif;font-size:17px;}
   .card .who small{font-family:'Nunito Sans',sans-serif;font-size:12.5px;color:var(--muted);font-weight:700;}
   .badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--gold-soft);color:var(--leather);text-transform:uppercase;letter-spacing:.05em;}
-  .badge.accepted{background:var(--grass-soft);color:var(--grass-dark);}
-  .badge.rejected{background:#FBEAE7;color:var(--err);}
+  .badge.accepted,.badge.approved{background:var(--grass-soft);color:var(--grass-dark);}
+  .badge.rejected,.badge.hidden{background:#FBEAE7;color:var(--err);}
+  .rstars{color:var(--gold);font-size:15px;letter-spacing:2px;}
+  .rstars .off{color:var(--line);}
+  .rbody{font-size:14px;color:var(--ink);margin-top:8px;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
   .petline{font-size:13.5px;color:var(--muted);margin-top:6px;}
   .petline b{color:var(--ink);}
   .comments{font-size:13.5px;background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px;}
@@ -72,6 +75,19 @@
   .rowbtn.danger:hover{background:#FBEAE7;}
   .rowbtn.tiny{margin:0;padding:3px 10px;}
   .msglink{display:inline-block;font-size:12.5px;font-weight:700;color:var(--grass-dark);margin:8px 10px 0 0;}
+
+  /* per-visit accept / reject decisions on a pending request */
+  .visit.pending-visit{border-top:1px solid var(--line);padding-top:8px;}
+  .visit.pending-visit:first-child{border-top:none;padding-top:0;}
+  .decide{display:inline-flex;gap:6px;margin-left:auto;}
+  .declbtn{font-family:'Nunito Sans',sans-serif;font-size:11.5px;font-weight:700;border-radius:999px;padding:4px 13px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--muted);}
+  .declbtn.accept:hover,.declbtn.accept.on{border-color:var(--grass);background:var(--grass);color:#fff;}
+  .declbtn.reject:hover,.declbtn.reject.on{border-color:var(--err);background:var(--err);color:#fff;}
+  .confirmrow{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);}
+  .decidehint{font-size:12.5px;color:var(--muted);font-weight:700;}
+  .rowbtn.confirmbtn{background:var(--grass);color:#fff;border-color:var(--grass);padding:8px 20px;font-size:13px;}
+  .rowbtn.confirmbtn:hover:not(:disabled){background:var(--grass-dark);}
+  .rowbtn.confirmbtn:disabled{opacity:.45;cursor:not-allowed;background:#D9D0BC;border-color:#D9D0BC;color:#fff;}
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--muted);}
   .moretoggle{display:block;margin:6px auto 0;background:none;border:1px solid var(--grass);color:var(--grass-dark);border-radius:999px;padding:9px 22px;font-family:'Baloo 2',sans-serif;font-size:14px;cursor:pointer;}
   .moretoggle:hover{background:var(--grass-soft);}
@@ -83,21 +99,18 @@
   .mgflag.done{background:var(--grass-soft);color:var(--grass-dark);}
   .mgflag.notyet{background:var(--gold-soft);color:var(--leather);}
 
-  .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;max-width:520px;}
-  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
-  .cal-head .mon{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:17px;}
-  .cal-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--grass-dark);font-size:16px;font-weight:800;cursor:pointer;line-height:1;}
-  .cal-nav:hover:not(:disabled){border-color:var(--grass);background:var(--grass-soft);}
-  .cal-nav:disabled{opacity:.35;cursor:not-allowed;}
-  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
-  .cal-dow{text-align:center;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:4px 0;}
-  .cal-day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;transition:.12s;}
-  .cal-day:hover:not(:disabled){border-color:var(--grass);}
-  .cal-day:disabled{opacity:.3;cursor:not-allowed;}
-  .cal-day.off{background:var(--err);border-color:var(--err);color:#fff;text-decoration:line-through;}
-  .cal-day.busy{opacity:.55;cursor:wait;}
-  .cal-legend{font-size:12.5px;color:var(--muted);margin-top:12px;}
-  .cal-legend .dot{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--err);vertical-align:-1px;margin-right:5px;}
+  .urgent{font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;padding:3px 9px;border-radius:999px;background:#FBEAE7;color:var(--err);margin-left:6px;}
+  .urgent.soon{background:var(--gold-soft);color:var(--leather);}
+
+  .daygroup{margin-bottom:22px;}
+  .dayhead{font-family:'Baloo 2',sans-serif;font-size:16px;color:var(--grass-dark);border-bottom:2px solid var(--grass-soft);padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .dayhead .count{font-family:'Nunito Sans',sans-serif;font-size:12px;color:var(--muted);font-weight:700;}
+  .sched-visit{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap;}
+  .sched-visit .time{font-family:'Baloo 2',sans-serif;font-size:15px;color:var(--ink);min-width:78px;}
+  .sched-visit .info{flex:1;min-width:180px;font-size:13.5px;}
+  .sched-visit .info .nm{font-weight:700;}
+  .sched-visit .info .sub{color:var(--muted);font-size:12.5px;}
+  .sched-visit .svc-tag{font-size:11px;font-weight:700;color:var(--leather);background:var(--gold-soft);border-radius:999px;padding:2px 9px;}
 
   .hidden{display:none;}
   footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
@@ -143,11 +156,12 @@
 
     <div class="subtabs" id="tabs">
       <button class="subtab active" data-tab="pending">Pending</button>
+      <button class="subtab" data-tab="schedule">Schedule</button>
       <button class="subtab" data-tab="accepted">Accepted</button>
       <button class="subtab" data-tab="rejected">Rejected</button>
       <button class="subtab" data-tab="all">All</button>
       <button class="subtab" data-tab="customers">Customers</button>
-      <button class="subtab" data-tab="daysoff">Days off</button>
+      <button class="subtab" data-tab="reviews">Reviews</button>
     </div>
 
     <div class="toolrow">
@@ -209,15 +223,33 @@
     var t = new Date();
     return t.getFullYear() + "-" + pad2(t.getMonth()+1) + "-" + pad2(t.getDate());
   }
+  function addDaysISO(iso, n){
+    var d = new Date(iso + "T00:00:00");
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + "-" + pad2(d.getMonth()+1) + "-" + pad2(d.getDate());
+  }
+  function visitDateTime(day, slot){
+    return new Date(day + "T" + pad2(Math.floor(slot/60)) + ":" + pad2(slot % 60) + ":00");
+  }
+  function soonestVisit(r){
+    var times = (r.visits || []).filter(function(v){ return v.status !== "cancelled"; })
+      .map(function(v){ return visitDateTime(v.day, v.slot).getTime(); });
+    return times.length ? Math.min.apply(null, times) : Infinity;
+  }
+  function fmtDayLong(iso){
+    var base = new Date(iso + "T00:00:00").toLocaleDateString([], {weekday:"long", month:"short", day:"numeric"});
+    if(iso === todayISO()) return "Today · " + base;
+    if(iso === addDaysISO(todayISO(), 1)) return "Tomorrow · " + base;
+    return base;
+  }
 
   var passcode = null;
   var requests = [];
   var customers = [];
+  var reviewsList = [];
   var tab = "pending";
   var expanded = false;
   var PAGE = 10;
-  var calYear = null, calMonth = null;   // month shown on the Days off tab (0-11)
-  var daysOff = {};                      // iso date -> true, for the shown month
 
   // ----- gate -----
   function unlock(){
@@ -233,6 +265,7 @@
       $("dashView").classList.remove("hidden");
       $("lockBtn").classList.remove("hidden");
       loadCustomers();
+      loadReviewsAdmin();
       render();
     }).catch(function(err){
       $("gateErr").textContent = /too many attempts/i.test(err.message) ?
@@ -258,7 +291,13 @@
       if(tab === "customers") render();
     }).catch(function(){});
   }
-  $("refreshBtn").onclick = function(){ reloadRequests(); loadCustomers(); };
+  function loadReviewsAdmin(){
+    return rpc("get_reviews_admin", {p_passcode: passcode}).then(function(rows){
+      reviewsList = rows || [];
+      if(tab === "reviews") render();
+    }).catch(function(){ /* reviews not migrated yet */ });
+  }
+  $("refreshBtn").onclick = function(){ reloadRequests(); loadCustomers(); loadReviewsAdmin(); };
 
   // ----- tabs / search -----
   Array.prototype.forEach.call(document.querySelectorAll("#tabs .subtab"), function(t){
@@ -267,14 +306,6 @@
       expanded = false;
       Array.prototype.forEach.call(document.querySelectorAll("#tabs .subtab"), function(x){ x.classList.remove("active"); });
       t.classList.add("active");
-      if(tab === "daysoff"){
-        if(calYear === null){
-          var now = new Date();
-          calYear = now.getFullYear(); calMonth = now.getMonth();
-        }
-        loadDaysOff().then(render);
-        return;
-      }
       render();
     };
   });
@@ -320,6 +351,39 @@
     });
   }
 
+  // Finalize a pending request from per-visit accept/reject decisions.
+  // All declined  -> reject the whole request.
+  // Otherwise     -> accept the request, then cancel each declined visit.
+  // Existing RPCs only (accept_request, reject_request, cancel_visit).
+  function confirmDecisions(r, decisions){
+    var ids = (r.visits || []).map(function(v){ return v.id; });
+    var accepted = ids.filter(function(id){ return decisions[id] === "accept"; });
+    var rejected = ids.filter(function(id){ return decisions[id] === "reject"; });
+    var willAccept = accepted.length > 0;
+
+    var chain;
+    if(!willAccept){
+      chain = rpc("reject_request", {p_passcode: passcode, p_id: r.id});
+    } else {
+      chain = rpc("accept_request", {p_passcode: passcode, p_id: r.id});
+      rejected.forEach(function(vid){
+        chain = chain.then(function(){
+          return rpc("cancel_visit", {p_passcode: passcode, p_visit_id: vid});
+        });
+      });
+    }
+    chain.then(function(){
+      return reloadRequests();
+    }).then(function(){
+      // build the customer message from fresh data (declined slots are now cancelled)
+      var fresh = requests.filter(function(x){ return x.id === r.id; })[0] || r;
+      window.location.href = messageLink(fresh, willAccept);
+    }).catch(function(err){
+      alert("That did not work: " + err.message);
+      reloadRequests();
+    });
+  }
+
   // ----- rendering -----
   function filtered(){
     var q = $("searchInput").value.trim().toLowerCase();
@@ -360,10 +424,20 @@
     var div = document.createElement("div");
     div.className = "card";
     var acctTxt = r.username ? " <small>@" + escapeHtml(r.username) + "</small>" : " <small>guest</small>";
+    var urgentBadge = "";
+    if(r.status === "pending"){
+      var st = soonestVisit(r);
+      if(st !== Infinity){
+        var dd = new Date(st);
+        var dayIso = dd.getFullYear() + "-" + pad2(dd.getMonth()+1) + "-" + pad2(dd.getDate());
+        if(dayIso === todayISO()) urgentBadge = '<span class="urgent">Visit today</span>';
+        else if(dayIso === addDaysISO(todayISO(), 1)) urgentBadge = '<span class="urgent soon">Visit tomorrow</span>';
+      }
+    }
     var html =
       '<div class="top"><div class="who">' + escapeHtml(r.owner_name) + acctTxt +
       ' <small>#' + escapeHtml(r.ref) + ' &middot; ' + escapeHtml(r.service) + '</small></div>' +
-      '<span class="badge ' + r.status + '">' + r.status + '</span></div>' +
+      '<div><span class="badge ' + r.status + '">' + r.status + '</span>' + urgentBadge + '</div></div>' +
       '<div class="petline">' + petLine(r) + '</div>' +
       '<div class="petline">Phone: <b>' + escapeHtml(r.owner_phone || r.contact) + '</b></div>' +
       '<div class="petline">Email: <b>' + escapeHtml(r.owner_email || "not given") + '</b></div>' +
@@ -373,19 +447,33 @@
       if(utmBits.length) html += '<div class="petline">Came from: <b>' + escapeHtml(utmBits.join(" / ")) + '</b></div>';
     }
     if(r.comments) html += '<div class="comments">' + escapeHtml(r.comments) + '</div>';
+    var isPending = (r.status === "pending");
     html += '<div class="visits">';
     (r.visits || []).forEach(function(v){
-      html += '<div class="visit"><span class="when">' + fmtDay(v.day) + ' at ' + fmtSlot(v.slot) + '</span>' +
-              '<span class="vstat ' + v.status + '">' + v.status + '</span>' +
-              ((r.status === "accepted" && v.status !== "cancelled") ?
-                '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel this visit</button>' : '') +
-              '</div>';
+      if(isPending){
+        html += '<div class="visit pending-visit" data-vrow="' + v.id + '">' +
+                  '<span class="when">' + fmtDay(v.day) + ' at ' + fmtSlot(v.slot) + '</span>' +
+                  '<span class="decide">' +
+                    '<button class="declbtn accept" data-dec="accept" data-vid="' + v.id + '">Accept</button>' +
+                    '<button class="declbtn reject" data-dec="reject" data-vid="' + v.id + '">Reject</button>' +
+                  '</span>' +
+                '</div>';
+      } else {
+        html += '<div class="visit"><span class="when">' + fmtDay(v.day) + ' at ' + fmtSlot(v.slot) + '</span>' +
+                '<span class="vstat ' + v.status + '">' + v.status + '</span>' +
+                ((r.status === "accepted" && v.status !== "cancelled") ?
+                  '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel this visit</button>' : '') +
+                '</div>';
+      }
     });
-    html += '</div><div>';
-    if(r.status === "pending"){
-      html += '<button class="rowbtn" data-accept="1">Accept</button>' +
-              '<button class="rowbtn danger" data-reject="1">Reject</button>';
+    html += '</div>';
+    if(isPending){
+      html += '<div class="confirmrow">' +
+                '<span class="decidehint" data-hint></span>' +
+                '<button class="rowbtn confirmbtn" data-confirm disabled>Confirm booking</button>' +
+              '</div>';
     }
+    html += '<div>';
     if(r.status !== "pending"){
       var acc = (r.status === "accepted");
       var s = smsLink(r, acc), e = emailLink(r, acc);
@@ -398,18 +486,50 @@
     html += '</div>';
     div.innerHTML = html;
 
-    var acceptBtn = div.querySelector("[data-accept]");
-    if(acceptBtn) acceptBtn.onclick = function(){
-      act("accept_request", {p_id: r.id}, function(){
-        window.location.href = messageLink(r, true);
+    if(isPending){
+      var decisions = {};
+      var total = (r.visits || []).length;
+      var confirmBtn = div.querySelector("[data-confirm]");
+      var hint = div.querySelector("[data-hint]");
+      function refreshDecisions(){
+        var decided = 0, acc = 0, rej = 0;
+        (r.visits || []).forEach(function(v){
+          var d = decisions[v.id];
+          if(!d) return;
+          decided++;
+          if(d === "accept") acc++; else rej++;
+        });
+        confirmBtn.disabled = decided < total;
+        if(decided < total){
+          hint.textContent = "Choose accept or reject for each time (" + decided + "/" + total + " decided).";
+        } else if(acc === 0){
+          hint.textContent = "All " + total + " time" + (total === 1 ? "" : "s") + " declined — this rejects the whole request.";
+        } else if(rej === 0){
+          hint.textContent = "All " + total + " time" + (total === 1 ? "" : "s") + " accepted.";
+        } else {
+          hint.textContent = acc + " accepted, " + rej + " declined.";
+        }
+        confirmBtn.textContent = (decided === total && acc === 0) ? "Confirm rejection" : "Confirm booking";
+      }
+      Array.prototype.forEach.call(div.querySelectorAll(".declbtn"), function(b){
+        b.onclick = function(){
+          var vid = b.getAttribute("data-vid");
+          var dec = b.getAttribute("data-dec");
+          decisions[vid] = dec;
+          var row = div.querySelector('[data-vrow="' + vid + '"]');
+          Array.prototype.forEach.call(row.querySelectorAll(".declbtn"), function(x){
+            x.classList.toggle("on", x.getAttribute("data-dec") === dec);
+          });
+          refreshDecisions();
+        };
       });
-    };
-    var rejectBtn = div.querySelector("[data-reject]");
-    if(rejectBtn) rejectBtn.onclick = function(){
-      act("reject_request", {p_id: r.id}, function(){
-        window.location.href = messageLink(r, false);
-      });
-    };
+      confirmBtn.onclick = function(){
+        confirmBtn.disabled = true; confirmBtn.textContent = "Working…";
+        confirmDecisions(r, decisions);
+      };
+      refreshDecisions();
+    }
+
     var delBtn = div.querySelector("[data-del]");
     if(delBtn) delBtn.onclick = function(){
       if(confirm("Delete this request for good?")) act("delete_request", {p_id: r.id});
@@ -421,85 +541,6 @@
     });
     return div;
   }
-  // ----- days off calendar -----
-  function monthISO(y, m, d){ return y + "-" + pad2(m+1) + "-" + pad2(d); }
-  function loadDaysOff(){
-    var from = monthISO(calYear, calMonth, 1);
-    var to = monthISO(calYear, calMonth, new Date(calYear, calMonth+1, 0).getDate());
-    return rpc("get_days_off", {p_from: from, p_to: to}).then(function(rows){
-      daysOff = {};
-      (rows || []).forEach(function(r){
-        var v = (r !== null && typeof r === "object") ? (r.day != null ? r.day : r.get_days_off) : r;
-        daysOff[v] = true;
-      });
-    }).catch(function(){ daysOff = {}; });
-  }
-  function toggleDayOff(iso, btn){
-    var makeOff = !daysOff[iso];
-    btn.classList.add("busy"); btn.disabled = true;
-    rpc("set_day_off", {p_passcode: passcode, p_day: iso, p_off: makeOff}).then(function(){
-      if(makeOff) daysOff[iso] = true; else delete daysOff[iso];
-      if(tab === "daysoff") render();
-    }).catch(function(err){
-      btn.classList.remove("busy"); btn.disabled = false;
-      alert("That did not work: " + err.message);
-    });
-  }
-  function renderCalendar(wrap){
-    var today = todayISO();
-    var box = document.createElement("div");
-    box.className = "cal";
-    var monthName = new Date(calYear, calMonth, 1).toLocaleDateString([], {month:"long", year:"numeric"});
-    var head = document.createElement("div");
-    head.className = "cal-head";
-    head.innerHTML = '<button class="cal-nav" id="calPrev" aria-label="Previous month">&lsaquo;</button>' +
-                     '<span class="mon">' + escapeHtml(monthName) + '</span>' +
-                     '<button class="cal-nav" id="calNext" aria-label="Next month">&rsaquo;</button>';
-    box.appendChild(head);
-
-    var grid = document.createElement("div");
-    grid.className = "cal-grid";
-    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(d){
-      var c = document.createElement("div"); c.className = "cal-dow"; c.textContent = d;
-      grid.appendChild(c);
-    });
-    var firstDow = new Date(calYear, calMonth, 1).getDay();
-    var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
-    for(var i = 0; i < firstDow; i++) grid.appendChild(document.createElement("div"));
-    for(var d = 1; d <= daysInMonth; d++){
-      (function(iso){
-        var b = document.createElement("button");
-        b.className = "cal-day" + (daysOff[iso] ? " off" : "");
-        b.textContent = parseInt(iso.slice(8), 10);
-        if(iso < today){
-          b.disabled = true;
-        } else {
-          b.title = daysOff[iso] ? "Tap to open this day back up" : "Tap to take this day off";
-          b.onclick = function(){ toggleDayOff(iso, b); };
-        }
-        grid.appendChild(b);
-      })(monthISO(calYear, calMonth, d));
-    }
-    box.appendChild(grid);
-
-    var legend = document.createElement("div");
-    legend.className = "cal-legend";
-    legend.innerHTML = '<span class="dot"></span>Day off. Customers cannot request visits on those days. Tap any day to switch it.';
-    box.appendChild(legend);
-    wrap.appendChild(box);
-
-    var now = new Date();
-    box.querySelector("#calPrev").disabled = (calYear === now.getFullYear() && calMonth === now.getMonth());
-    box.querySelector("#calPrev").onclick = function(){
-      calMonth--; if(calMonth < 0){ calMonth = 11; calYear--; }
-      loadDaysOff().then(render);
-    };
-    box.querySelector("#calNext").onclick = function(){
-      calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; }
-      loadDaysOff().then(render);
-    };
-  }
-
   function customerRow(c){
     var div = document.createElement("div");
     div.className = "cust";
@@ -518,17 +559,122 @@
     };
     return div;
   }
+
+  // ----- review moderation -----
+  function starRow(n){
+    n = Math.max(0, Math.min(5, Math.round(n)));
+    var out = "";
+    for(var i = 1; i <= 5; i++){ out += i <= n ? "&#9733;" : '<span class="off">&#9733;</span>'; }
+    return out;
+  }
+  function reviewModCard(r){
+    var div = document.createElement("div");
+    div.className = "card";
+    var dateIso = r.created_at ? String(r.created_at).slice(0, 10) : todayISO();
+    div.innerHTML =
+      '<div class="top"><div class="who">' + escapeHtml(r.display_name || "Anonymous") +
+        ' <small>' + escapeHtml(fmtDay(dateIso)) + '</small></div>' +
+        '<span class="badge ' + escapeHtml(r.status) + '">' + escapeHtml(r.status) + '</span></div>' +
+      '<div class="rstars" style="margin-top:8px;">' + starRow(r.rating) + '</div>' +
+      '<div class="rbody">' + escapeHtml(r.body) + '</div>' +
+      '<div class="modbtns"></div>';
+    var btns = div.querySelector(".modbtns");
+    function modBtn(label, status, danger){
+      var b = document.createElement("button");
+      b.className = "rowbtn" + (danger ? " danger" : "");
+      b.textContent = label;
+      b.onclick = function(){
+        rpc("set_review_status", {p_passcode: passcode, p_review_id: r.id, p_status: status})
+          .then(loadReviewsAdmin)
+          .catch(function(err){ alert("That did not work: " + err.message); });
+      };
+      btns.appendChild(b);
+    }
+    if(r.status !== "approved") modBtn("Approve", "approved", false);
+    if(r.status !== "hidden") modBtn("Hide", "hidden", true);
+    if(r.status !== "pending") modBtn("Move to pending", "pending", false);
+    return div;
+  }
+  function renderReviewsAdmin(wrap, toggle){
+    toggle.classList.add("hidden");
+    var q = $("searchInput").value.trim().toLowerCase();
+    var items = reviewsList.filter(function(r){
+      if(!q) return true;
+      return [r.display_name, r.body, r.status].join(" ").toLowerCase().indexOf(q) > -1;
+    });
+    if(!items.length){
+      wrap.innerHTML = '<div class="empty">' + (reviewsList.length ?
+        "No reviews match your search." :
+        "No reviews yet. Customers with a confirmed booking can leave one from their account.") + '</div>';
+      return;
+    }
+    items.forEach(function(r){ wrap.appendChild(reviewModCard(r)); });
+  }
+
+  // Day-by-day agenda of confirmed (accepted) upcoming visits.
+  function renderSchedule(wrap, toggle){
+    toggle.classList.add("hidden");
+    var q = $("searchInput").value.trim().toLowerCase();
+    var today = todayISO();
+    var byDay = {};
+    requests.forEach(function(r){
+      if(r.status !== "accepted") return;
+      if(q && [r.owner_name, r.contact, r.owner_email, r.owner_phone, r.street, r.city, r.ref, r.username, r.service].join(" ").toLowerCase().indexOf(q) === -1) return;
+      (r.visits || []).forEach(function(v){
+        if(v.status === "cancelled") return;
+        if(v.day < today) return;
+        (byDay[v.day] = byDay[v.day] || []).push({v: v, r: r});
+      });
+    });
+    var days = Object.keys(byDay).sort();
+    if(!days.length){
+      wrap.innerHTML = '<div class="empty">' + (q ? "No confirmed visits match your search." : "No upcoming confirmed visits yet. Accept a request and it shows up here.") + '</div>';
+      return;
+    }
+    days.forEach(function(day){
+      var group = document.createElement("div");
+      group.className = "daygroup";
+      var list = byDay[day].sort(function(a, b){ return a.v.slot - b.v.slot; });
+      var head = document.createElement("div");
+      head.className = "dayhead";
+      head.innerHTML = '<span>' + escapeHtml(fmtDayLong(day)) + '</span><span class="count">' + list.length + ' visit' + (list.length === 1 ? "" : "s") + '</span>';
+      group.appendChild(head);
+      list.forEach(function(item){
+        var r = item.r, v = item.v;
+        var addr = (r.street && r.city) ? (r.street + ", " + r.city) : (r.street || r.city || "no address");
+        var row = document.createElement("div");
+        row.className = "sched-visit";
+        row.innerHTML =
+          '<div class="time">' + fmtSlot(v.slot) + '</div>' +
+          '<div class="info"><div class="nm">' + escapeHtml(r.owner_name) + ' <span class="svc-tag">' + escapeHtml(r.service) + '</span></div>' +
+          '<div class="sub">' + escapeHtml(addr) + ' &middot; ' + escapeHtml(r.owner_phone || r.contact || "no phone") + ' &middot; #' + escapeHtml(r.ref) + '</div></div>';
+        var actions = document.createElement("div");
+        var s = smsLink(r, true);
+        if(s){ var a = document.createElement("a"); a.className = "msglink"; a.href = s; a.textContent = "Text"; actions.appendChild(a); }
+        var cancel = document.createElement("button");
+        cancel.className = "rowbtn danger tiny"; cancel.textContent = "Cancel";
+        cancel.onclick = function(){ if(confirm("Cancel this one visit?")) act("cancel_visit", {p_visit_id: v.id}); };
+        actions.appendChild(cancel);
+        row.appendChild(actions);
+        group.appendChild(row);
+      });
+      wrap.appendChild(group);
+    });
+  }
+
   function render(){
     metrics();
     var wrap = $("listWrap"); wrap.innerHTML = "";
     var toggle = $("moreToggle");
-    document.querySelector(".toolrow").style.display = (tab === "daysoff") ? "none" : "flex";
-    if(tab === "daysoff"){
-      toggle.classList.add("hidden");
-      renderCalendar(wrap);
+    var items, maker;
+    if(tab === "schedule"){
+      renderSchedule(wrap, toggle);
       return;
     }
-    var items, maker;
+    if(tab === "reviews"){
+      renderReviewsAdmin(wrap, toggle);
+      return;
+    }
     if(tab === "customers"){
       var q = $("searchInput").value.trim().toLowerCase();
       items = customers.filter(function(c){
@@ -543,6 +689,10 @@
       }
     } else {
       items = filtered();
+      // pending: surface the most time-sensitive requests first
+      if(tab === "pending"){
+        items = items.slice().sort(function(a, b){ return soonestVisit(a) - soonestVisit(b); });
+      }
       maker = requestCard;
       if(!items.length){
         wrap.innerHTML = '<div class="empty">Nothing here right now.</div>';

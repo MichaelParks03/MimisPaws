@@ -149,7 +149,8 @@
   .mg-check{width:52px;height:52px;border-radius:50%;background:var(--grass);color:#fff;display:flex;align-items:center;justify-content:center;font-size:26px;margin:0 auto 12px;}
   @media(max-width:560px){.mg-grid{grid-template-columns:1fr;}}
 
-  .whoami{font-size:14px;font-weight:800;color:var(--grass-dark);}
+  .whoami{font-size:14px;font-weight:800;color:var(--grass-dark);text-decoration:none;}
+  a.whoami:hover{text-decoration:underline;}
   .signout{background:none;border:none;cursor:pointer;font-family:'Nunito Sans',sans-serif;}
 
   #pricing{scroll-margin-top:74px;}
@@ -266,7 +267,8 @@
       <a class="navlink" href="#pricing">Pricing</a>
       <a class="navlink" href="#faq">FAQs</a>
       <a class="navlink" href="#reviews">Reviews</a>
-      <span class="whoami" id="whoami" style="display:none;"></span>
+      <a class="whoami" id="whoami" href="/signup/?settings=1" style="display:none;" title="Your account settings"></a>
+      <a class="navlink" id="accountLink" href="/signup/?settings=1" style="display:none;">My account</a>
       <button class="navlink signout" id="signOutBtn" style="display:none;">Sign out</button>
       <a class="btn" id="signInBtn" href="/signup/?signin=1">Sign In</a>
     </nav>
@@ -651,9 +653,11 @@
     var out = document.getElementById("signOutBtn");
     var inb = document.getElementById("signInBtn");
     var foot = document.getElementById("footAuth");
+    var acct = document.getElementById("accountLink");
     if(profile){
       el.textContent = "Hi, " + (profile.display_name || profile.username);
       el.style.display = "inline";
+      acct.style.display = "inline";
       out.style.display = "inline";
       inb.style.display = "none";
       if(foot){ foot.textContent = "Book a visit"; foot.href = "/signup/"; }
@@ -670,6 +674,7 @@
       validate();
     } else {
       el.style.display = "none";
+      acct.style.display = "none";
       out.style.display = "none";
       inb.style.display = "inline-block";
     }

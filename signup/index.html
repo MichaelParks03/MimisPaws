@@ -651,7 +651,10 @@
       session = res.data.session;
       return loadProfile();
     }).then(function(){
-      setAuthUI(); showBooking(); prefillFromProfile(); updateMgNote();
+      setAuthUI();
+      if(params.get("settings") === "1" && profile){ showSettings(); }
+      else { showBooking(); }
+      prefillFromProfile(); updateMgNote();
     }).catch(function(e){
       err.textContent = /rate limited/i.test(e.message || "") ?
         "Too many tries from this connection. Wait a bit and try again." :
@@ -1224,7 +1227,12 @@
   }).then(function(){
     setAuthUI();
 
-    if(params.get("signin") === "1" && !session){ showAuth("signin"); }
+    if(params.get("settings") === "1"){
+      if(session && profile){ showSettings(); }
+      else if(!session){ showAuth("signin"); }  // sign in first, then land on settings
+      else { showBooking(); }                   // signed in but unregistered: nothing to edit
+    }
+    else if(params.get("signin") === "1" && !session){ showAuth("signin"); }
     else if(params.get("signup") === "1" && !session){
       showAuth("signup");
       if(params.get("name")) $("suName").value = params.get("name");

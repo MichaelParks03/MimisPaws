@@ -38,6 +38,8 @@ Every service is 30 minutes. Customers request one or many 30 minute slots acros
 ### Customer account settings
 Signed in customers get a "My account" link in the booking page header. They can change their display name, contact email, and phone (update_my_profile, which also keeps the legacy contact column in sync), and set a new password through Supabase Auth (no email round trip needed). The username and the hidden auth email never change.
 
+Changing the password requires the current password. Supabase Auth has no "is this my password" call, so the form re-runs `signInWithPassword` against the hidden auth email (read off the live session, not the editable contact email) and only calls `updateUser` once that succeeds. A wrong current password leaves the existing session untouched, so a failed attempt cannot sign the customer out.
+
 ### Travel fee distance calculator
 The booking page geocodes the street plus city through the free US Census geocoder (no API key, browser side only) and measures straight line miles from the Aledo post office (32.6957, -97.6022). Beyond 10 miles the price estimate adds the $5 travel fee per visit; within 10 miles it shows the distance at $0 and says the address is inside the service area. While the lookup is in flight the breakdown shows a "checking distance" line. If the lookup fails or the address does not match, the estimate falls back to the "may apply" wording, so pricing never blocks on the geocoder.
 

@@ -803,10 +803,11 @@
       btn.disabled=false; btn.textContent="Request Meet and Greet";
       var m=$("mgErr"); m.style.display="block";
       m.textContent = /slot taken/i.test(err.message) ? "That time was just taken. Pick another time." :
+                      /slot unavailable/i.test(err.message) ? "Megan is no longer available at that time. Pick another time." :
                       /day unavailable/i.test(err.message) ? "Megan just marked that day as off. Pick another day." :
                       /rate limited/i.test(err.message) ? "Too many requests from this connection. Try again in an hour." :
                       "Something went wrong. Check your info and try again.";
-      if(/slot taken/i.test(err.message)) loadSlots();
+      if(/slot taken|slot unavailable/i.test(err.message)) loadSlots();
       if(/day unavailable/i.test(err.message)) loadDaysOff();
     });
   };

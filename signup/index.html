@@ -1197,6 +1197,9 @@
       if(/slot taken/i.test(msg)){
         m.textContent = "One of your times was just taken by someone else. It has been refreshed, pick a replacement.";
         takenCache = {}; renderSlots();
+      } else if(/slot unavailable/i.test(msg)){
+        m.textContent = "Megan is no longer available at one of your times. Times have been refreshed, pick a replacement.";
+        takenCache = {}; renderSlots();
       } else if(/day unavailable/i.test(msg)){
         m.textContent = "Megan just marked one of your days as off. Those days are now greyed out, pick a replacement.";
         loadDaysOff().then(function(){

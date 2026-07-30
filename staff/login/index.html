@@ -83,6 +83,22 @@
   .mgflag.done{background:var(--grass-soft);color:var(--grass-dark);}
   .mgflag.notyet{background:var(--gold-soft);color:var(--leather);}
 
+  .cal{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;max-width:520px;}
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+  .cal-head .mon{font-family:'Baloo 2',sans-serif;font-weight:700;font-size:17px;}
+  .cal-nav{width:32px;height:32px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--grass-dark);font-size:16px;font-weight:800;cursor:pointer;line-height:1;}
+  .cal-nav:hover:not(:disabled){border-color:var(--grass);background:var(--grass-soft);}
+  .cal-nav:disabled{opacity:.35;cursor:not-allowed;}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
+  .cal-dow{text-align:center;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;padding:4px 0;}
+  .cal-day{aspect-ratio:1/1;border:1px solid var(--line);border-radius:10px;background:var(--card);font-family:'Baloo 2',sans-serif;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer;transition:.12s;}
+  .cal-day:hover:not(:disabled){border-color:var(--grass);}
+  .cal-day:disabled{opacity:.3;cursor:not-allowed;}
+  .cal-day.off{background:var(--err);border-color:var(--err);color:#fff;text-decoration:line-through;}
+  .cal-day.busy{opacity:.55;cursor:wait;}
+  .cal-legend{font-size:12.5px;color:var(--muted);margin-top:12px;}
+  .cal-legend .dot{display:inline-block;width:11px;height:11px;border-radius:3px;background:var(--err);vertical-align:-1px;margin-right:5px;}
+
   .hidden{display:none;}
   footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
   footer p{font-size:11px;color:#C9BC9C;letter-spacing:0.1em;text-transform:uppercase;font-weight:700;}
@@ -131,6 +147,7 @@
       <button class="subtab" data-tab="rejected">Rejected</button>
       <button class="subtab" data-tab="all">All</button>
       <button class="subtab" data-tab="customers">Customers</button>
+      <button class="subtab" data-tab="daysoff">Days off</button>
     </div>
 
     <div class="toolrow">
@@ -199,6 +216,8 @@
   var tab = "pending";
   var expanded = false;
   var PAGE = 10;
+  var calYear = null, calMonth = null;   // month shown on the Days off tab (0-11)
+  var daysOff = {};                      // iso date -> true, for the shown month
 
   // ----- gate -----
   function unlock(){
@@ -248,6 +267,14 @@
       expanded = false;
       Array.prototype.forEach.call(document.querySelectorAll("#tabs .subtab"), function(x){ x.classList.remove("active"); });
       t.classList.add("active");
+      if(tab === "daysoff"){
+        if(calYear === null){
+          var now = new Date();
+          calYear = now.getFullYear(); calMonth = now.getMonth();
+        }
+        loadDaysOff().then(render);
+        return;
+      }
       render();
     };
   });
@@ -394,6 +421,85 @@
     });
     return div;
   }
+  // ----- days off calendar -----
+  function monthISO(y, m, d){ return y + "-" + pad2(m+1) + "-" + pad2(d); }
+  function loadDaysOff(){
+    var from = monthISO(calYear, calMonth, 1);
+    var to = monthISO(calYear, calMonth, new Date(calYear, calMonth+1, 0).getDate());
+    return rpc("get_days_off", {p_from: from, p_to: to}).then(function(rows){
+      daysOff = {};
+      (rows || []).forEach(function(r){
+        var v = (r !== null && typeof r === "object") ? (r.day != null ? r.day : r.get_days_off) : r;
+        daysOff[v] = true;
+      });
+    }).catch(function(){ daysOff = {}; });
+  }
+  function toggleDayOff(iso, btn){
+    var makeOff = !daysOff[iso];
+    btn.classList.add("busy"); btn.disabled = true;
+    rpc("set_day_off", {p_passcode: passcode, p_day: iso, p_off: makeOff}).then(function(){
+      if(makeOff) daysOff[iso] = true; else delete daysOff[iso];
+      if(tab === "daysoff") render();
+    }).catch(function(err){
+      btn.classList.remove("busy"); btn.disabled = false;
+      alert("That did not work: " + err.message);
+    });
+  }
+  function renderCalendar(wrap){
+    var today = todayISO();
+    var box = document.createElement("div");
+    box.className = "cal";
+    var monthName = new Date(calYear, calMonth, 1).toLocaleDateString([], {month:"long", year:"numeric"});
+    var head = document.createElement("div");
+    head.className = "cal-head";
+    head.innerHTML = '<button class="cal-nav" id="calPrev" aria-label="Previous month">&lsaquo;</button>' +
+                     '<span class="mon">' + escapeHtml(monthName) + '</span>' +
+                     '<button class="cal-nav" id="calNext" aria-label="Next month">&rsaquo;</button>';
+    box.appendChild(head);
+
+    var grid = document.createElement("div");
+    grid.className = "cal-grid";
+    ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(function(d){
+      var c = document.createElement("div"); c.className = "cal-dow"; c.textContent = d;
+      grid.appendChild(c);
+    });
+    var firstDow = new Date(calYear, calMonth, 1).getDay();
+    var daysInMonth = new Date(calYear, calMonth+1, 0).getDate();
+    for(var i = 0; i < firstDow; i++) grid.appendChild(document.createElement("div"));
+    for(var d = 1; d <= daysInMonth; d++){
+      (function(iso){
+        var b = document.createElement("button");
+        b.className = "cal-day" + (daysOff[iso] ? " off" : "");
+        b.textContent = parseInt(iso.slice(8), 10);
+        if(iso < today){
+          b.disabled = true;
+        } else {
+          b.title = daysOff[iso] ? "Tap to open this day back up" : "Tap to take this day off";
+          b.onclick = function(){ toggleDayOff(iso, b); };
+        }
+        grid.appendChild(b);
+      })(monthISO(calYear, calMonth, d));
+    }
+    box.appendChild(grid);
+
+    var legend = document.createElement("div");
+    legend.className = "cal-legend";
+    legend.innerHTML = '<span class="dot"></span>Day off. Customers cannot request visits on those days. Tap any day to switch it.';
+    box.appendChild(legend);
+    wrap.appendChild(box);
+
+    var now = new Date();
+    box.querySelector("#calPrev").disabled = (calYear === now.getFullYear() && calMonth === now.getMonth());
+    box.querySelector("#calPrev").onclick = function(){
+      calMonth--; if(calMonth < 0){ calMonth = 11; calYear--; }
+      loadDaysOff().then(render);
+    };
+    box.querySelector("#calNext").onclick = function(){
+      calMonth++; if(calMonth > 11){ calMonth = 0; calYear++; }
+      loadDaysOff().then(render);
+    };
+  }
+
   function customerRow(c){
     var div = document.createElement("div");
     div.className = "cust";
@@ -416,6 +522,12 @@
     metrics();
     var wrap = $("listWrap"); wrap.innerHTML = "";
     var toggle = $("moreToggle");
+    document.querySelector(".toolrow").style.display = (tab === "daysoff") ? "none" : "flex";
+    if(tab === "daysoff"){
+      toggle.classList.add("hidden");
+      renderCalendar(wrap);
+      return;
+    }
     var items, maker;
     if(tab === "customers"){
       var q = $("searchInput").value.trim().toLowerCase();

@@ -695,6 +695,30 @@
   }
   selDay = daySel.value;
 
+  // grey out the days Megan has marked off
+  function loadDaysOff(){
+    var end = new Date(now); end.setDate(end.getDate()+13);
+    return rpc("get_days_off", {p_from: toISO(now), p_to: toISO(end)}).then(function(rows){
+      var off = {};
+      (rows||[]).forEach(function(r){
+        var v = (r!==null && typeof r==="object") ? (r.day!=null ? r.day : r.get_days_off) : r;
+        off[v]=true;
+      });
+      var moved = false;
+      Array.prototype.forEach.call(daySel.options, function(o){
+        o.disabled = !!off[o.value];
+        if(o.disabled && / \(off\)$/.test(o.textContent)===false) o.textContent += " (off)";
+      });
+      if(off[selDay]){
+        for(var i=0;i<daySel.options.length;i++){
+          if(!daySel.options[i].disabled){ daySel.selectedIndex=i; selDay=daySel.value; moved=true; break; }
+        }
+        if(moved) loadSlots();
+      }
+    }).catch(function(){});
+  }
+  loadDaysOff();
+
   function loadSlots(){
     selSlot = null;
     var box = $("mgSlots");
@@ -774,9 +798,11 @@
       btn.disabled=false; btn.textContent="Request Meet and Greet";
       var m=$("mgErr"); m.style.display="block";
       m.textContent = /slot taken/i.test(err.message) ? "That time was just taken. Pick another time." :
+                      /day unavailable/i.test(err.message) ? "Megan just marked that day as off. Pick another day." :
                       /rate limited/i.test(err.message) ? "Too many requests from this connection. Try again in an hour." :
                       "Something went wrong. Check your info and try again.";
       if(/slot taken/i.test(err.message)) loadSlots();
+      if(/day unavailable/i.test(err.message)) loadDaysOff();
     });
   };
 })();

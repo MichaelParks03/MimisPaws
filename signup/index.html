@@ -252,6 +252,11 @@
       <hr class="settingsplit">
 
       <div class="field">
+        <label for="setCurPass">Current password</label>
+        <input id="setCurPass" type="password" autocomplete="current-password">
+        <div class="fieldnote">The password you sign in with right now.</div>
+      </div>
+      <div class="field">
         <label for="setPass">New password</label>
         <input id="setPass" type="password" autocomplete="new-password">
         <div class="fieldnote">At least 8 characters.</div>
@@ -586,6 +591,7 @@
     $("setName").value = profile.display_name || "";
     $("setEmail").value = profile.email || "";
     $("setPhone").value = profile.phone || "";
+    $("setCurPass").value = "";
     $("setPass").value = "";
     ["setErr","setOk","passErr","passOk"].forEach(function(id){ $(id).style.display = "none"; });
     window.scrollTo({top:0});
@@ -614,21 +620,47 @@
   };
 
   $("savePassBtn").onclick = function(){
-    var pw = $("setPass").value;
+    var cur = $("setCurPass").value, pw = $("setPass").value;
     var err = $("passErr"), ok = $("passOk");
     err.style.display = "none"; ok.style.display = "none";
-    if(pw.length < 8){ err.textContent = "Password needs at least 8 characters."; err.style.display = "block"; return; }
+    function fail(m){ err.textContent = m; err.style.display = "block"; }
+    if(!cur) return fail("Enter your current password first.");
+    if(pw.length < 8) return fail("The new password needs at least 8 characters.");
+    if(pw === cur) return fail("The new password is the same as your current one.");
+    // The hidden auth email, not the contact email on this form. Changing the
+    // contact email never touches the login, so read it off the live session.
+    var authEmail = session && session.user && session.user.email;
+    if(!authEmail) return fail("Your session expired. Sign in again to change your password.");
     var btn = $("savePassBtn"); btn.disabled = true; btn.textContent = "Updating...";
-    db.auth.updateUser({password: pw}).then(function(res){
+    function done(){ btn.disabled = false; btn.textContent = "Update password"; }
+    // Supabase has no "is this my password" call, so verify the old one by
+    // signing in again as the same account. A failed attempt leaves the
+    // current session untouched, so this is safe to do while signed in.
+    db.auth.signInWithPassword({email: authEmail, password: cur}).then(function(res){
+      if(res.error){
+        var re = new Error(res.error.message || "reauth failed");
+        re.reauth = true;
+        throw re;
+      }
+      session = res.data.session;
+      return db.auth.updateUser({password: pw});
+    }).then(function(res){
       if(res.error) throw res.error;
-      $("setPass").value = "";
+      $("setCurPass").value = ""; $("setPass").value = "";
       ok.style.display = "block";
+      done();
     }).catch(function(e){
-      err.textContent = /same.*password/i.test(e.message || "") ?
-        "That is already your password." : "Could not update the password. Try again.";
-      err.style.display = "block";
-    }).then(function(){
-      btn.disabled = false; btn.textContent = "Update password";
+      var m = e.message || "";
+      if(e.reauth){
+        fail(/rate limit/i.test(m) ?
+          "Too many tries from this connection. Wait a bit and try again." :
+          "That is not your current password.");
+      } else if(/same.*password|should be different/i.test(m)){
+        fail("That is already your password.");
+      } else {
+        fail("Could not update the password. Try again.");
+      }
+      done();
     });
   };
 

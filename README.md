@@ -39,7 +39,9 @@ Every service is 30 minutes. Customers request one or many 30 minute slots acros
 Signed in customers get a "My account" link in the booking page header. They can change their display name, contact email, and phone (update_my_profile, which also keeps the legacy contact column in sync), and set a new password through Supabase Auth (no email round trip needed). The username and the hidden auth email never change.
 
 ### Travel fee distance calculator
-The booking page geocodes the street plus city through the free US Census geocoder (no API key, CORS friendly, browser side only) and measures straight line miles from the Aledo post office (32.6957, -97.6022). Beyond 10 miles the price estimate adds the $5 travel fee per visit with the distance shown; within 10 miles it says the address is inside the service area. If the lookup fails or the address does not match, the estimate falls back to the old "may apply" wording, so pricing never blocks on the geocoder.
+The booking page geocodes the street plus city through the free US Census geocoder (no API key, browser side only) and measures straight line miles from the Aledo post office (32.6957, -97.6022). Beyond 10 miles the price estimate adds the $5 travel fee per visit; within 10 miles it shows the distance at $0 and says the address is inside the service area. While the lookup is in flight the breakdown shows a "checking distance" line. If the lookup fails or the address does not match, the estimate falls back to the "may apply" wording, so pricing never blocks on the geocoder.
+
+The geocoder sends no `Access-Control-Allow-Origin` header, so a plain `fetch()` is blocked by the browser and the fee silently never appeared. It does support JSONP, so the lookup goes through an injected script tag with a `callback` parameter, which CORS does not apply to. Do not switch this back to `fetch`. There is no CSP header on the site, so the third party script tag loads; adding one later means allowing `geocoding.geo.census.gov` in `script-src`.
 
 ## Backend
 

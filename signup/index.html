@@ -493,7 +493,7 @@
   var TRAVEL_FREE_MILES = 10;
   // Aledo, TX post office, the center of the service area
   var HOME = { lat: 32.6957, lon: -97.6022 };
-  var travel = { miles: null, fee: 0, key: "" };
+  var travel = { miles: null, fee: 0, key: "", pending: false };
   var SERVICES = [
     {id:"meet",  name:"Meet and Greet", tag:"Start here", price:0,  priceLabel:"Free", desc:"A free 30 minute hello so Megan can meet you and your pet before regular visits start."},
     {id:"walk",  name:"Pet Walking",    tag:"30 minutes", price:25, priceLabel:"$25 per visit", desc:"A real 30 minute walk around the neighborhood at your pet's pace."},
@@ -775,31 +775,52 @@
             Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
     return 3958.8 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
   }
+  // The free US Census geocoder needs no API key, but it sends no
+  // Access-Control-Allow-Origin header either, so a plain fetch() is blocked by
+  // the browser and the fee silently never appeared. It does support JSONP,
+  // which a script tag reads without CORS being involved.
+  var geoSeq = 0;
+  function censusLookup(address, cb){
+    var name = "__mpGeo" + (++geoSeq);
+    var s = document.createElement("script");
+    var settled = false;
+    var timer = null;
+    function finish(data){
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { delete window[name]; } catch(e){ window[name] = undefined; }
+      if(s.parentNode) s.parentNode.removeChild(s);
+      cb(data);
+    }
+    window[name] = function(data){ finish(data); };
+    timer = setTimeout(function(){ finish(null); }, 8000);
+    s.onerror = function(){ finish(null); };
+    s.src = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" +
+            "?benchmark=Public_AR_Current&format=jsonp&callback=" + name +
+            "&address=" + encodeURIComponent(address);
+    document.head.appendChild(s);
+  }
   function updateTravel(){
     var street = $("fStreet").value.trim(), city = $("fCity").value.trim();
     if(street.length < 3 || city.length < 2){
-      travel.key = ""; travel.miles = null; travel.fee = 0;
+      travel.key = ""; travel.miles = null; travel.fee = 0; travel.pending = false;
       updatePriceEstimate();
       return;
     }
     var key = (street + ", " + city).toLowerCase();
     if(key === travel.key) return;
     travel.key = key;
-    // Free US Census geocoder, no API key, works from the browser.
-    var url = "https://geocoding.geo.census.gov/geocoder/locations/onelineaddress" +
-              "?benchmark=Public_AR_Current&format=json&address=" +
-              encodeURIComponent(street + ", " + city + ", TX");
-    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+    travel.pending = true;
+    updatePriceEstimate();
+    censusLookup(street + ", " + city + ", TX", function(j){
       if(travel.key !== key) return; // the address changed while we were looking it up
+      travel.pending = false;
       var m = j && j.result && j.result.addressMatches && j.result.addressMatches[0];
       if(!m || !m.coordinates){ travel.miles = null; travel.fee = 0; updatePriceEstimate(); return; }
       var miles = haversineMiles(HOME.lat, HOME.lon, m.coordinates.y, m.coordinates.x);
       travel.miles = Math.round(miles * 10) / 10;
       travel.fee = miles > TRAVEL_FREE_MILES ? TRAVEL_FEE : 0;
-      updatePriceEstimate();
-    }).catch(function(){
-      if(travel.key !== key) return;
-      travel.miles = null; travel.fee = 0;
       updatePriceEstimate();
     });
   }
@@ -824,7 +845,7 @@
       free:false, base:selSvc.price,
       extraPets:extraPets, extraPetFee:extraPets*EXTRA_PET_FEE,
       medsOn:medsOn, medFee:medsOn ? MED_FEE : 0,
-      travelMiles:travel.miles, travelFee:travel.fee,
+      travelMiles:travel.miles, travelFee:travel.fee, travelPending:travel.pending,
       perVisit:perVisit, visits:visits, total:perVisit*visits
     };
   }
@@ -842,15 +863,21 @@
     if(p.medsOn){
       rows += '<div class="pline"><span>Administering medication</span><span>+$'+p.medFee+'</span></div>';
     }
-    if(p.travelFee > 0){
+    if(p.travelPending){
+      rows += '<div class="pline"><span>Travel fee</span><span>checking distance&hellip;</span></div>';
+    } else if(p.travelFee > 0){
       rows += '<div class="pline"><span>Travel fee (about '+p.travelMiles+' miles from Aledo)</span><span>+$'+p.travelFee+'</span></div>';
+    } else if(p.travelMiles != null){
+      rows += '<div class="pline"><span>Travel fee (about '+p.travelMiles+' miles from Aledo)</span><span>$0</span></div>';
     }
     if(p.visits > 0){
       rows += '<div class="ptotal"><span>$'+p.perVisit+' &times; '+p.visits+' visit'+(p.visits === 1 ? "" : "s")+'</span><span>$'+p.total+'</span></div>';
     } else {
       rows += '<div class="ptotal"><span>Per visit</span><span>$'+p.perVisit+'</span></div>';
     }
-    if(p.travelMiles == null){
+    if(p.travelPending){
+      rows += '<div class="pnote">Estimate only, nothing is charged online. Measuring how far your address is from Aledo to work out the travel fee&hellip;</div>';
+    } else if(p.travelMiles == null){
       rows += '<div class="pnote">Estimate only, nothing is charged online. Megan confirms the final total, and a travel fee may apply beyond '+TRAVEL_FREE_MILES+' miles of Aledo.</div>';
     } else if(p.travelFee > 0){
       rows += '<div class="pnote">Estimate only, nothing is charged online. Megan confirms the final total.</div>';

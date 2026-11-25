@@ -71,6 +71,7 @@
   .rowbtn.danger{border-color:var(--err);color:var(--err);}
   .rowbtn.danger:hover{background:#FBEAE7;}
   .rowbtn.tiny{margin:0;padding:3px 10px;}
+  .rowbtn:disabled{opacity:.45;cursor:not-allowed;}
   .msglink{display:inline-block;font-size:12.5px;font-weight:700;color:var(--grass-dark);margin:8px 10px 0 0;}
   .empty{background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);padding:36px 20px;text-align:center;color:var(--muted);}
   .moretoggle{display:block;margin:6px auto 0;background:none;border:1px solid var(--grass);color:var(--grass-dark);border-radius:999px;padding:9px 22px;font-family:'Baloo 2',sans-serif;font-size:14px;cursor:pointer;}
@@ -115,6 +116,30 @@
   .ed-slot.busy{opacity:.55;cursor:wait;}
   .ed-note{font-size:13px;color:var(--muted);background:var(--cream);border:1px solid var(--line);border-radius:10px;padding:10px 12px;}
   @media(max-width:480px){ .ed-slots{grid-template-columns:repeat(3,1fr);} }
+
+  .bioarea{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;line-height:1.6;padding:12px 13px;border:1px solid var(--line);border-radius:12px;background:var(--cream);color:var(--ink);resize:vertical;min-height:210px;}
+  .bioarea:focus{outline:2px solid var(--grass);outline-offset:1px;border-color:var(--grass);}
+  .biofoot{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;}
+  .bioct{font-size:12.5px;color:var(--muted);}
+  .bio-ok{color:var(--grass-dark);font-size:13px;font-weight:700;display:none;}
+  .biopreview{border-top:1px solid var(--line);margin-top:16px;padding-top:14px;}
+  .bioprev-head{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:9px;}
+  .bioprev-head.dirty{color:var(--leather);}
+  .biopreview p{font-size:14.5px;color:var(--ink);margin-bottom:10px;}
+  .biopreview p:last-child{margin-bottom:0;}
+  .biopreview p.bioprev-empty{color:var(--muted);font-style:italic;}
+
+  .galgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px;}
+  .galcell{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--cream);}
+  .galcell img{width:100%;aspect-ratio:1/1;object-fit:cover;display:block;}
+  .galbar{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:6px;}
+  .galbtn{border:1px solid var(--line);background:var(--card);color:var(--grass-dark);border-radius:8px;min-width:30px;height:30px;font-size:14px;font-weight:800;cursor:pointer;line-height:1;font-family:'Nunito Sans',sans-serif;}
+  .galbtn:hover:not(:disabled){border-color:var(--grass);background:var(--grass-soft);}
+  .galbtn:disabled{opacity:.3;cursor:not-allowed;}
+  .galbtn.del{color:var(--err);border-color:#F0DAD6;}
+  .galbtn.del:hover:not(:disabled){background:#FBEAE7;border-color:var(--err);}
+  .galempty{grid-column:1/-1;text-align:center;color:var(--muted);font-size:13.5px;padding:24px 10px;}
+  @media(max-width:480px){ .galgrid{grid-template-columns:repeat(2,1fr);} }
 
   .hidden{display:none;}
   footer{border-top:1px solid var(--line);margin-top:50px;padding:22px 0;text-align:center;}
@@ -165,6 +190,8 @@
       <button class="subtab" data-tab="all">All</button>
       <button class="subtab" data-tab="customers">Customers</button>
       <button class="subtab" data-tab="daysoff">Schedule</button>
+      <button class="subtab" data-tab="bio">Bio</button>
+      <button class="subtab" data-tab="gallery">Gallery</button>
     </div>
 
     <div class="toolrow">
@@ -240,6 +267,10 @@
   var daysOff = {};                      // iso date -> true, for the shown month
   var blockedSlots = {};                 // iso date -> {slot_min: true}, for the shown month
   var calSel = null;                     // day picked in the calendar, its times show below
+  var bioSaved = null;                   // what the homepage shows, null until the Bio tab loads it
+  var bioDraft = null;                   // what is typed in the box, survives a re-render
+  var gallery = null;                    // homepage photos, null until the Gallery tab loads them
+  var galStatus = "";                    // the small line under the Gallery grid
 
   // ----- gate -----
   function unlock(){
@@ -297,21 +328,78 @@
         loadSchedule().then(render);
         return;
       }
+      if(tab === "bio" && bioSaved === null){
+        loadBio().then(render);
+        return;
+      }
+      if(tab === "gallery" && gallery === null){
+        loadGallery().then(render);
+        return;
+      }
       render();
     };
   });
   $("searchInput").addEventListener("input", function(){ expanded = false; render(); });
 
+  // A flexible visit has no clock time yet, so it shows the time of day the
+  // customer asked for and waits for Megan to pin down the real time.
+  var PREF_TEXT = {morning:"morning", midday:"mid day", evening:"evening", anytime:"any time"};
+  function prefSuffix(pref){
+    return (pref && pref !== "anytime") ? " (prefers " + (PREF_TEXT[pref] || pref) + ")" : "";
+  }
+  function visitWhen(v){
+    if(!v.pref) return fmtDay(v.day) + " at " + fmtSlot(v.slot);
+    return fmtDay(v.day) + ", times up to you" + prefSuffix(v.pref);
+  }
+  function visitGroupText(day, n, pref){
+    return fmtDay(day) + ": " + n + " visit" + (n === 1 ? "" : "s") + ", times up to you" + prefSuffix(pref);
+  }
+  // one entry per day, exact times kept apart from the counted ones
+  function groupVisits(list){
+    var byDay = {}, order = [];
+    (list || []).forEach(function(v){
+      if(!byDay[v.day]){ byDay[v.day] = {day:v.day, exact:[], flex:[]}; order.push(v.day); }
+      (v.slot >= 420 ? byDay[v.day].exact : byDay[v.day].flex).push(v);
+    });
+    order.sort();
+    return order.map(function(d){ return byDay[d]; });
+  }
+
   // ----- messages -----
-  function visitLines(r){
-    return (r.visits || []).filter(function(v){ return v.status !== "cancelled"; })
-      .map(function(v){ return fmtDay(v.day) + " at " + fmtSlot(v.slot); });
+  // Counted visits have no clock times yet, so the customer gets the shape of the
+  // plan and a promise of arrival windows rather than a list of times.
+  function visitPlanText(r){
+    var live = (r.visits || []).filter(function(v){ return v.status !== "cancelled"; });
+    if(!live.length) return "the times we discussed";
+    var counted = live.filter(function(v){ return v.pref; });
+    var exact = live.filter(function(v){ return !v.pref; });
+    var bits = [];
+    if(counted.length){
+      var perDay = {}, keys = [];
+      counted.forEach(function(v){
+        if(perDay[v.day] === undefined){ perDay[v.day] = 0; keys.push(v.day); }
+        perDay[v.day]++;
+      });
+      keys.sort();
+      var per = perDay[keys[0]];
+      var even = keys.every(function(k){ return perDay[k] === per; });
+      var span = keys.length === 1 ? fmtDay(keys[0]) :
+                 (fmtDay(keys[0]) + " through " + fmtDay(keys[keys.length - 1]));
+      bits.push(even ?
+        (span + ", " + per + " visit" + (per === 1 ? "" : "s") + " a day") :
+        keys.map(function(k){ return fmtDay(k) + " (" + perDay[k] + ")"; }).join("; "));
+      bits.push("I will text you my arrival windows");
+    }
+    if(exact.length){
+      bits.push(exact.map(function(v){ return fmtDay(v.day) + " at " + fmtSlot(v.slot); }).join("; "));
+    }
+    return bits.join(". ");
   }
   function messageBody(r, accepted){
     var name = (r.owner_name || "").split(" ")[0] || "there";
     if(accepted){
       return "Hi " + name + "! Your Mimi's Paws request #" + r.ref + " (" + r.service + ") is confirmed for: " +
-             visitLines(r).join("; ") + ". See you soon! From Megan";
+             visitPlanText(r) + ". See you soon! From Megan";
     }
     return "Hi " + name + ", unfortunately I can't make the times in request #" + r.ref +
            " work. Let's find a time that fits! From Megan";
@@ -395,13 +483,30 @@
       if(utmBits.length) html += '<div class="petline">Came from: <b>' + escapeHtml(utmBits.join(" / ")) + '</b></div>';
     }
     if(r.comments) html += '<div class="comments">' + escapeHtml(r.comments) + '</div>';
+    function visitRow(v, label){
+      return '<div class="visit"><span class="when">' + escapeHtml(label) + '</span>' +
+             '<span class="vstat ' + v.status + '">' + v.status + '</span>' +
+             ((r.status === "accepted" && v.status !== "cancelled") ?
+               '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel this visit</button>' : '') +
+             '</div>';
+    }
     html += '<div class="visits">';
-    (r.visits || []).forEach(function(v){
-      html += '<div class="visit"><span class="when">' + fmtDay(v.day) + ' at ' + fmtSlot(v.slot) + '</span>' +
-              '<span class="vstat ' + v.status + '">' + v.status + '</span>' +
-              ((r.status === "accepted" && v.status !== "cancelled") ?
-                '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel this visit</button>' : '') +
-              '</div>';
+    groupVisits(r.visits).forEach(function(g){
+      g.exact.forEach(function(v){ html += visitRow(v, visitWhen(v)); });
+      var live = g.flex.filter(function(v){ return v.status !== "cancelled"; });
+      if(live.length){
+        html += '<div class="visit"><span class="when">' +
+                escapeHtml(visitGroupText(g.day, live.length, live[0].pref)) + '</span>' +
+                '<span class="vstat ' + live[0].status + '">' + live[0].status + '</span>' +
+                (r.status === "accepted" ?
+                  live.map(function(v, i){
+                    return '<button class="rowbtn danger tiny" data-cancel="' + v.id + '">Cancel ' +
+                           (live.length === 1 ? "this visit" : (i + 1)) + '</button>';
+                  }).join("") : '') +
+                '</div>';
+      }
+      g.flex.filter(function(v){ return v.status === "cancelled"; })
+        .forEach(function(v){ html += visitRow(v, visitWhen(v)); });
     });
     html += '</div><div>';
     if(r.status === "pending"){
@@ -624,6 +729,279 @@
     };
   }
 
+  // ----- homepage About section -----
+  function loadBio(){
+    return rpc("get_owner_bio").then(function(t){
+      bioSaved = (t == null) ? "" : String(t);
+      bioDraft = bioSaved;
+    }).catch(function(){ bioSaved = ""; bioDraft = ""; });
+  }
+  function renderBioPanel(wrap){
+    var box = document.createElement("div");
+    box.className = "cal";
+    box.innerHTML =
+      '<div class="ed-title" style="margin-bottom:4px;">Your About section</div>' +
+      '<div class="ed-hint">This is the About section on your homepage. Leave blank to use the default.</div>' +
+      '<textarea class="bioarea" id="bioArea" maxlength="2000" ' +
+      'placeholder="Tell customers a little about yourself. Leave a blank line between paragraphs."></textarea>' +
+      '<div class="biofoot"><span class="bioct" id="bioCount"></span>' +
+      '<button class="rowbtn" id="bioSave" style="margin:0;">Save bio</button></div>' +
+      '<p class="bio-ok" id="bioOk"></p>' +
+      '<div class="biopreview"><div class="bioprev-head" id="bioPrevHead"></div>' +
+      '<div id="bioPrevBody"></div></div>';
+    wrap.appendChild(box);
+
+    var area = box.querySelector("#bioArea");
+    var count = box.querySelector("#bioCount");
+    var okEl = box.querySelector("#bioOk");
+    var btn = box.querySelector("#bioSave");
+    var head = box.querySelector("#bioPrevHead");
+    var body = box.querySelector("#bioPrevBody");
+    area.value = bioDraft || "";
+
+    // The preview splits into paragraphs exactly the way the homepage does, and
+    // sets each one as text, so it shows what visitors really see.
+    function paint(){
+      count.textContent = area.value.length + " of 2000 characters";
+      var paras = area.value.split(/\r?\n/).map(function(s){ return s.trim(); })
+        .filter(function(s){ return s.length > 0; });
+      body.innerHTML = "";
+      if(!paras.length){
+        var e = document.createElement("p");
+        e.className = "bioprev-empty";
+        e.textContent = "Blank, so your homepage falls back to its own built in text.";
+        body.appendChild(e);
+      } else {
+        paras.forEach(function(t){
+          var p = document.createElement("p");
+          p.textContent = t;
+          body.appendChild(p);
+        });
+      }
+      var dirty = area.value.trim() !== (bioSaved || "").trim();
+      head.textContent = dirty ? "Preview of your edit, not saved yet" : "What your homepage shows right now";
+      head.classList.toggle("dirty", dirty);
+      btn.disabled = !dirty;
+    }
+    paint();
+    area.oninput = function(){ bioDraft = area.value; okEl.style.display = "none"; paint(); };
+    btn.onclick = function(){
+      var val = area.value;
+      btn.disabled = true; btn.textContent = "Saving...";
+      okEl.style.display = "none";
+      rpc("set_owner_bio", {p_passcode: passcode, p_bio: val}).then(function(){
+        bioSaved = val.trim();
+        bioDraft = bioSaved;
+        area.value = bioSaved;
+        okEl.textContent = bioSaved ?
+          "Saved. Your homepage shows this now." :
+          "Saved. Your homepage is back to the default text.";
+        okEl.style.display = "block";
+      }).catch(function(err){
+        alert("That did not work: " + err.message);
+      }).then(function(){
+        btn.textContent = "Save bio";
+        paint();
+      });
+    };
+  }
+
+  // ----- homepage gallery -----
+  // Storage writes are gated by a policy that reads the passcode from a header,
+  // so these go straight to the Storage API rather than through a database function.
+  var GAL_MAX = 30;
+  function galleryUrl(path){
+    return SUPABASE_URL + "/storage/v1/object/public/gallery/" + encodeURIComponent(path);
+  }
+  function uploadImage(path, blob){
+    return fetch(SUPABASE_URL + "/storage/v1/object/gallery/" + encodeURIComponent(path), {
+      method: "POST",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "x-owner-passcode": passcode,
+        "Content-Type": "image/jpeg"
+      },
+      body: blob
+    }).then(function(res){
+      if(res.ok) return;
+      return res.text().then(function(t){
+        throw new Error(res.status === 403 || res.status === 400 ?
+          "storage refused the upload" : (t || ("upload failed: " + res.status)));
+      });
+    });
+  }
+  function deleteImage(path){
+    return fetch(SUPABASE_URL + "/storage/v1/object/gallery/" + encodeURIComponent(path), {
+      method: "DELETE",
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + SUPABASE_KEY,
+        "x-owner-passcode": passcode
+      }
+    }).then(function(res){
+      if(!res.ok) throw new Error("storage delete failed: " + res.status);
+    });
+  }
+  // shrink before upload so phone photos do not land on the homepage at full size
+  function compressImage(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        URL.revokeObjectURL(url);
+        var scale = Math.min(1, 1200 / Math.max(img.naturalWidth, img.naturalHeight));
+        var cw = Math.round(img.naturalWidth * scale), ch = Math.round(img.naturalHeight * scale);
+        var c = document.createElement("canvas");
+        c.width = cw; c.height = ch;
+        c.getContext("2d").drawImage(img, 0, 0, cw, ch);
+        c.toBlob(function(blob){
+          if(blob) resolve(blob); else reject(new Error("could not read that image"));
+        }, "image/jpeg", 0.82);
+      };
+      img.onerror = function(){ URL.revokeObjectURL(url); reject(new Error("could not read that image")); };
+      img.src = url;
+    });
+  }
+  function newGalleryPath(){
+    return "g-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8) + ".jpg";
+  }
+  function loadGallery(){
+    return rpc("get_gallery", {}).then(function(rows){
+      gallery = rows || [];
+    }).catch(function(){ gallery = []; });
+  }
+  function saveGalleryOrder(){
+    return rpc("reorder_gallery", {
+      p_passcode: passcode,
+      p_ids: gallery.map(function(g){ return g.id; })
+    });
+  }
+  function renderGalleryPanel(wrap){
+    var box = document.createElement("div");
+    box.className = "cal";
+    box.style.maxWidth = "560px";
+    var full = gallery.length >= GAL_MAX;
+    box.innerHTML =
+      '<div class="ed-head"><span class="ed-title">Homepage photos</span>' +
+      '<span class="bioct">' + gallery.length + ' of ' + GAL_MAX + '</span></div>' +
+      '<div class="ed-hint">These fill the "A look at the pack" section on your homepage. ' +
+      'The arrows change the order they appear in.</div>' +
+      '<div class="galgrid" id="galGrid"></div>' +
+      '<div class="biofoot">' +
+      '<button class="rowbtn" id="galAdd" style="margin:0;"' + (full ? ' disabled' : '') + '>Add photos</button>' +
+      '<span class="bioct" id="galStatus"></span></div>' +
+      '<input type="file" id="galFile" accept="image/*" multiple style="display:none;">';
+    wrap.appendChild(box);
+
+    var grid = box.querySelector("#galGrid");
+    var addBtn = box.querySelector("#galAdd");
+    var fileEl = box.querySelector("#galFile");
+    var statusEl = box.querySelector("#galStatus");
+    statusEl.textContent = galStatus;
+    function setStatus(s){ galStatus = s; statusEl.textContent = s; }
+
+    if(!gallery.length){
+      grid.innerHTML = '<div class="galempty">The homepage is currently showing the built in starter photos. ' +
+                       'Photos you add here will replace them.</div>';
+    }
+    gallery.forEach(function(g, i){
+      var cell = document.createElement("div");
+      cell.className = "galcell";
+      var img = document.createElement("img");
+      img.src = galleryUrl(g.path);
+      img.alt = "Gallery photo " + (i + 1);
+      img.loading = "lazy";
+      cell.appendChild(img);
+      var bar = document.createElement("div");
+      bar.className = "galbar";
+      bar.innerHTML =
+        '<button class="galbtn" title="Move earlier"' + (i === 0 ? ' disabled' : '') + '>&uarr;</button>' +
+        '<button class="galbtn" title="Move later"' + (i === gallery.length - 1 ? ' disabled' : '') + '>&darr;</button>' +
+        '<button class="galbtn del" title="Remove this photo">&times;</button>';
+      var btns = bar.querySelectorAll("button");
+      btns[0].onclick = function(){ moveGallery(i, -1); };
+      btns[1].onclick = function(){ moveGallery(i, 1); };
+      btns[2].onclick = function(){ removeGallery(g); };
+      cell.appendChild(bar);
+      grid.appendChild(cell);
+    });
+
+    function moveGallery(i, delta){
+      var j = i + delta;
+      if(j < 0 || j >= gallery.length) return;
+      var tmp = gallery[i]; gallery[i] = gallery[j]; gallery[j] = tmp;
+      setStatus("Saving order...");
+      render();
+      saveGalleryOrder().then(loadGallery).then(function(){
+        setStatus("Order saved.");
+        render();
+      }).catch(function(err){
+        alert("That did not work: " + err.message);
+        loadGallery().then(function(){ setStatus(""); render(); });
+      });
+    }
+    function removeGallery(g){
+      if(!confirm("Remove this photo from the homepage?")) return;
+      setStatus("Removing...");
+      rpc("remove_gallery_image", {p_passcode: passcode, p_id: g.id}).then(function(path){
+        var p = (typeof path === "string" && path) ? path : g.path;
+        return deleteImage(p).catch(function(){
+          alert("That photo is off your homepage, but the file may still be sitting in storage.");
+        });
+      }).then(loadGallery).then(function(){
+        setStatus("Photo removed.");
+        render();
+      }).catch(function(err){
+        setStatus("");
+        alert("That did not work: " + err.message);
+      });
+    }
+
+    addBtn.onclick = function(){ fileEl.click(); };
+    fileEl.onchange = function(){
+      var files = Array.prototype.slice.call(fileEl.files || []);
+      fileEl.value = "";
+      if(!files.length) return;
+      var room = GAL_MAX - gallery.length;
+      if(files.length > room){
+        alert("There is room for " + room + " more photo" + (room === 1 ? "" : "s") +
+              ", so only the first " + room + " will be added.");
+        files = files.slice(0, room);
+      }
+      if(!files.length) return;
+      addBtn.disabled = true;
+      var done = 0, failed = 0, lastError = "";
+      setStatus("Adding 0 of " + files.length + "...");
+      // one at a time, so the order stays predictable and a phone is not overloaded
+      var chain = Promise.resolve();
+      files.forEach(function(f){
+        chain = chain.then(function(){
+          var path = newGalleryPath();
+          return compressImage(f).then(function(blob){
+            return uploadImage(path, blob);
+          }).then(function(){
+            return rpc("add_gallery_image", {p_passcode: passcode, p_path: path, p_sort: 999})
+              .catch(function(err){
+                // the row did not save, so do not leave the file orphaned in storage
+                return deleteImage(path).catch(function(){}).then(function(){ throw err; });
+              });
+          }).then(function(){ done++; }).catch(function(err){
+            failed++; lastError = err.message || String(err);
+          }).then(function(){
+            setStatus("Adding " + (done + failed) + " of " + files.length + "...");
+          });
+        });
+      });
+      chain.then(loadGallery).then(function(){
+        setStatus(failed ?
+          (done + " added, " + failed + " could not be added. " + lastError) :
+          (done + " photo" + (done === 1 ? "" : "s") + " added."));
+        render();
+      });
+    };
+  }
+
   function customerRow(c){
     var div = document.createElement("div");
     div.className = "cust";
@@ -646,10 +1024,21 @@
     metrics();
     var wrap = $("listWrap"); wrap.innerHTML = "";
     var toggle = $("moreToggle");
-    document.querySelector(".toolrow").style.display = (tab === "daysoff") ? "none" : "flex";
+    document.querySelector(".toolrow").style.display =
+      (tab === "daysoff" || tab === "bio" || tab === "gallery") ? "none" : "flex";
     if(tab === "daysoff"){
       toggle.classList.add("hidden");
       renderCalendar(wrap);
+      return;
+    }
+    if(tab === "bio"){
+      toggle.classList.add("hidden");
+      renderBioPanel(wrap);
+      return;
+    }
+    if(tab === "gallery"){
+      toggle.classList.add("hidden");
+      renderGalleryPanel(wrap);
       return;
     }
     var items, maker;

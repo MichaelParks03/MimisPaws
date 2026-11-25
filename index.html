@@ -423,10 +423,9 @@
   </div>
 
   <section id="gallery">
-    <div class="eyebrow">Gallery</div>
     <h2 class="section-title">A look at the pack</h2>
     <p class="section-sub">A few of the good boys and girls Megan already takes care of.</p>
-    <div class="gallery">
+    <div class="gallery" id="galleryGrid">
       <div class="photo-slot" data-slot="gallery-1"><img src="/photos/pet-1.jpg" alt="Small black and tan dog looking up from a striped rug" loading="lazy"></div>
       <div class="photo-slot" data-slot="gallery-2"><img src="/photos/pet-2.jpg" alt="Two doodles relaxing together in a grassy yard" loading="lazy"></div>
       <div class="photo-slot" data-slot="gallery-3"><img src="/photos/pet-3.jpg" alt="Tuxedo cat with green eyes looking up" loading="lazy"></div>
@@ -446,7 +445,7 @@
         <!-- PHOTO SLOT (about): replace with <img src="mimi-photo.jpg" alt="Mimi"> once a photo is ready. Square crop works best here. -->
         <svg viewBox="0 0 24 24" width="70" height="70" fill="#8B6B4A" opacity="0.5"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg>
       </div>
-      <div>
+      <div id="aboutBio">
         <p>Megan has always been the person neighborhood dogs can't wait to see. Whether it's a wagging tail at the fence or an excited greeting on the sidewalk, she's built a reputation for treating every dog with patience, kindness, and genuine affection. Now she's bringing that same level of care to every walk and pet visit.</p>
         <p>You can count on Megan to show up on time, pay attention to your dog's unique personality and routine, and make sure they feel safe, happy, and loved while you're away.</p>
         <p>From energetic puppies to senior companions, Megan believes every dog deserves personalized care, plenty of attention, and a little extra love. She'll treat your furry family member as if they were her own, giving you peace of mind with every visit.</p>
@@ -689,10 +688,61 @@
     }).catch(function(){ profile = null; });
   }).then(applyAuthUI).catch(function(){ applyAuthUI(); });
 
+  // ----- about section, editable by Megan from the staff page -----
+  // The built in copy in the markup is the fallback, so a blank bio or a failed
+  // load always leaves a readable About section on the page.
+  function renderOwnerBio(text){
+    var box = $("aboutBio");
+    if(!box || text == null) return;
+    var paras = String(text).split(/\r?\n/).map(function(s){ return s.trim(); })
+      .filter(function(s){ return s.length > 0; });
+    if(!paras.length) return;
+    box.innerHTML = "";
+    paras.forEach(function(t){
+      var p = document.createElement("p");
+      p.textContent = t;   // set as text, never parsed as markup
+      box.appendChild(p);
+    });
+  }
+  rpc("get_owner_bio").then(renderOwnerBio).catch(function(){});
+
+  // ----- gallery, managed by Megan from the staff page -----
+  // The photos already in the markup are the fallback, so an empty gallery or a
+  // failed load still leaves the section full.
+  function renderGallery(rows){
+    var grid = $("galleryGrid");
+    if(!grid || !rows || !rows.length) return;
+    grid.innerHTML = "";
+    rows.forEach(function(r){
+      if(!r || !r.path) return;
+      var box = document.createElement("div");
+      box.className = "photo-slot";
+      var img = document.createElement("img");
+      img.src = SUPABASE_URL + "/storage/v1/object/public/gallery/" + encodeURIComponent(r.path);
+      img.alt = "One of the pack";
+      img.loading = "lazy";
+      box.appendChild(img);
+      grid.appendChild(box);
+    });
+  }
+  rpc("get_gallery").then(renderGallery).catch(function(){});
+
 
   var daySel = $("mgDay");
   var now = new Date();
-  for(var i=0;i<14;i++){
+  // The booking function takes any day from today up to two months out, so offer
+  // exactly that and let it roll forward on its own. The clamp matches the way
+  // Postgres handles landing on a short month.
+  function maxDayDate(){
+    var t = new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 2, dd = t.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    return new Date(y, m, Math.min(dd, last));
+  }
+  var lastDay = maxDayDate();
+  var dayCount = Math.round((new Date(toISO(lastDay) + "T00:00:00") -
+                             new Date(toISO(now) + "T00:00:00")) / 86400000) + 1;
+  for(var i=0;i<dayCount;i++){
     var d = new Date(now); d.setDate(d.getDate()+i);
     var opt = document.createElement("option");
     opt.value = toISO(d); opt.textContent = dayLabel(d,i);
@@ -702,8 +752,7 @@
 
   // grey out the days Megan has marked off
   function loadDaysOff(){
-    var end = new Date(now); end.setDate(end.getDate()+13);
-    return rpc("get_days_off", {p_from: toISO(now), p_to: toISO(end)}).then(function(rows){
+    return rpc("get_days_off", {p_from: toISO(now), p_to: toISO(lastDay)}).then(function(rows){
       var off = {};
       (rows||[]).forEach(function(r){
         var v = (r!==null && typeof r==="object") ? (r.day!=null ? r.day : r.get_days_off) : r;

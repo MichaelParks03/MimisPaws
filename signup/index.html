@@ -81,6 +81,32 @@
   .slot:disabled{opacity:.35;cursor:not-allowed;text-decoration:line-through;}
   .loading{font-size:13.5px;color:var(--muted);padding:10px 2px;}
 
+  /* one day at a time / several days in a row */
+  .modeswitch{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px;margin-bottom:16px;max-width:420px;}
+  .modebtn{font-family:'Baloo 2',sans-serif;font-size:14.5px;border:none;background:none;color:var(--muted);border-radius:999px;padding:11px 8px;cursor:pointer;min-height:44px;transition:.15s;}
+  .modebtn.sel{background:var(--grass);color:#fff;}
+  .modebtn:focus-visible{outline:2px solid var(--grass);outline-offset:2px;}
+
+  .stepnote{color:var(--muted);font-size:14px;margin-bottom:14px;}
+  .qblock{margin-bottom:26px;}
+  .qhead{font-family:'Baloo 2',sans-serif;font-size:17px;color:var(--ink);margin-bottom:10px;}
+  .qnote{font-size:13px;color:var(--muted);margin-top:10px;max-width:460px;}
+  .countpills .pill{min-width:58px;min-height:46px;text-align:center;font-size:16px;}
+  .countsum{background:var(--grass-soft);border:1px solid var(--grass);border-radius:14px;padding:14px 16px;font-size:15px;font-weight:700;color:var(--grass-dark);max-width:460px;}
+  .countsum.warn{background:var(--gold-soft);border-color:var(--gold);color:var(--leather);}
+  .countsum .sub{display:block;font-weight:400;font-size:13px;margin-top:4px;}
+
+  .rangepanel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;max-width:460px;}
+  .rangegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .rangefield{margin-bottom:16px;}
+  .rangefield label{display:block;font-size:13px;font-weight:700;margin-bottom:7px;color:var(--ink);}
+  .rangefield select{width:100%;font-family:'Nunito Sans',sans-serif;font-size:15px;padding:12px 13px;border:1px solid var(--line);border-radius:10px;background:var(--cream);color:var(--ink);min-height:46px;}
+  .rangefield select:focus{outline:2px solid var(--grass);outline-offset:1px;border-color:var(--grass);}
+  .rangepreview{background:var(--grass-soft);border:1px solid var(--grass);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:700;color:var(--grass-dark);margin-bottom:14px;}
+  .rangepreview.warn{background:var(--gold-soft);border-color:var(--gold);color:var(--leather);}
+  .rangepreview .sub{display:block;font-weight:400;font-size:12.5px;margin-top:3px;}
+  @media(max-width:420px){ .rangegrid{grid-template-columns:1fr;} }
+
   .basket{margin-top:18px;}
   .basket .none{font-size:13.5px;color:var(--muted);}
   .chips{display:flex;flex-wrap:wrap;gap:8px;}
@@ -342,22 +368,72 @@
     </section>
 
     <section id="visitSection" class="hidden">
-      <div class="steplabel"><span class="n">3</span><span class="t">Pick your days and times</span></div>
-      <p style="color:var(--muted);font-size:14px;margin-bottom:14px;" id="visitHelp">Every walk and visit is 30 minutes. Tap a day, then tap every time you want. You can add times across as many days as you need.</p>
-      <div class="days" id="dayGrid"></div>
-      <div id="slotArea">
-        <div class="loading hidden" id="slotLoading">Checking open times...</div>
-        <div class="slots" id="slotGrid"></div>
+      <div class="steplabel"><span class="n">3</span><span class="t" id="step3Title">Pick your days</span></div>
+
+      <!-- A meet and greet is a real appointment, so it keeps the exact time picker -->
+      <div id="exactPath" class="hidden">
+        <p class="stepnote" id="visitHelp">A meet and greet is one 30 minute time. Tap a day, then tap the time that works.</p>
+        <div class="days" id="dayGrid"></div>
+        <div id="slotArea">
+          <div class="loading hidden" id="slotLoading">Checking open times...</div>
+          <div class="slots" id="slotGrid"></div>
+        </div>
+        <div class="basket">
+          <div class="steplabel" style="margin:22px 0 10px;"><span class="n">&#10003;</span><span class="t">Your pick</span></div>
+          <div class="none" id="basketNone">Nothing yet. Tap a time above.</div>
+          <div class="chips" id="basketChips"></div>
+        </div>
       </div>
-      <div class="basket">
-        <div class="steplabel" style="margin:22px 0 10px;"><span class="n">&#10003;</span><span class="t">Your picks</span></div>
-        <div class="none" id="basketNone">Nothing yet. Tap times above to add them.</div>
-        <div class="chips" id="basketChips"></div>
-        <div style="max-width:460px;">
-          <div class="pricebox" id="basketPrice"></div>
-          <div style="margin-top:16px;">
-            <button class="btn" id="visitNextBtn" disabled>Next: your details</button>
+
+      <!-- Walks and visits: which days, then how many visits each day -->
+      <div id="countPath" class="hidden">
+        <div class="qblock">
+          <div class="qhead">Which days?</div>
+          <div class="modeswitch" id="modeSwitch">
+            <button type="button" class="modebtn sel" data-mode="single">Tap the days</button>
+            <button type="button" class="modebtn" data-mode="range">Pick a run of days</button>
           </div>
+          <div id="singleMode">
+            <div class="days" id="dayGridCount"></div>
+          </div>
+          <div id="rangeMode" class="hidden">
+            <div class="rangepanel">
+              <div class="rangegrid">
+                <div class="rangefield">
+                  <label for="rangeStart">First day</label>
+                  <select id="rangeStart"></select>
+                </div>
+                <div class="rangefield">
+                  <label for="rangeEnd">Last day</label>
+                  <select id="rangeEnd"></select>
+                </div>
+              </div>
+              <div class="rangepreview" id="rangePreview"></div>
+              <button class="btn" id="rangeAddBtn" disabled>Select these days</button>
+            </div>
+          </div>
+          <div class="qnote" id="daysNote">No days picked yet.</div>
+        </div>
+
+        <div class="qblock">
+          <div class="qhead">How many visits each day?</div>
+          <div class="pills countpills" id="countPills"></div>
+          <div class="qnote">Each visit is 30 minutes. Megan will fit the times around her route and confirm with you.</div>
+        </div>
+
+        <div class="qblock">
+          <div class="qhead">Best time of day for you?</div>
+          <div class="pills" id="prefPills"></div>
+          <div class="qnote">Optional. Megan will aim for this when her route allows.</div>
+        </div>
+
+        <div class="countsum" id="countSummary"></div>
+      </div>
+
+      <div style="max-width:460px;margin-top:18px;">
+        <div class="pricebox" id="basketPrice"></div>
+        <div style="margin-top:16px;">
+          <button class="btn" id="visitNextBtn" disabled>Next: your details</button>
         </div>
       </div>
     </section>
@@ -479,6 +555,32 @@
     var hh = h % 12; if(hh === 0) hh = 12;
     return hh + ":" + pad2(mm) + " " + ap;
   }
+  function fmtShort(iso){ return dayRelLabel(iso) + " " + dayDateLabel(iso); }
+  function pref(id){
+    for(var i = 0; i < PREFS.length; i++){ if(PREFS[i].id === id) return PREFS[i]; }
+    return null;
+  }
+  function prefShort(id){ var p = pref(id); return p ? p.short : id; }
+  // The booking function takes any day from today up to two months out. These work
+  // that out fresh rather than hard coding a day count, so the window rolls forward
+  // on its own. The clamp matches how Postgres handles a short target month.
+  function maxDayISO(from){
+    var t = from || new Date();
+    var y = t.getFullYear(), m = t.getMonth() + 2, d = t.getDate();
+    var last = new Date(y, m + 1, 0).getDate();
+    var dt = new Date(y, m, Math.min(d, last));
+    return toISO(dt.getFullYear(), dt.getMonth(), dt.getDate());
+  }
+  function windowDays(){
+    return Math.round((new Date(maxDayISO() + "T00:00:00") -
+                       new Date(todayISO() + "T00:00:00")) / 86400000) + 1;
+  }
+  // one line in the basket, either an exact clock time or a time of day Megan fills in
+  function pickLabel(p){
+    return p.pref ?
+      (fmtFull(p.day) + ", " + prefShort(p.pref) + " visit (you choose the time)") :
+      (fmtFull(p.day) + " at " + fmtSlot(p.slot));
+  }
   // ----- state -----
   var params = new URLSearchParams(location.search);
   var session = null;      // supabase auth session
@@ -491,6 +593,18 @@
   var takenCache = {};                // day -> {slot:true}
   var daysOff = {};                   // iso day -> true, days Megan has marked off
   var mgDismissed = false;
+  var visitMode = "single";           // "single" (tap the days) or "range" (pick a run)
+  var selDays = {};                   // iso day -> true, the days chosen for walks and visits
+  var visitsPerDay = null;            // 1 to 4, required on the walk and visit path
+  var dayPrefChoice = "anytime";      // request level time of day preference
+  var MAX_VISITS = 60;                // what one request can hold
+  // One optional choice for the whole request, passed to Megan as guidance.
+  var PREFS = [
+    {id:"morning", label:"Morning",       short:"morning"},
+    {id:"midday",  label:"Mid day",       short:"mid day"},
+    {id:"evening", label:"Evening",       short:"evening"},
+    {id:"anytime", label:"No preference", short:"any time"}
+  ];
 
   var EXTRA_PET_FEE = 5;
   var MED_FEE = 5;
@@ -776,8 +890,9 @@
     var svcChanged = !selSvc || selSvc.id !== s.id;
     selSvc = s;
     if(svcChanged){
-      // meet and greet allows one pick only; clear picks when switching modes
-      picks = {}; renderBasket();
+      // the two paths hold separate state, so switching service starts clean both ways
+      picks = {}; selDays = {}; visitsPerDay = null; dayPrefChoice = "anytime";
+      visitMode = "single";
     }
     mgDismissed = false;
     renderServices();
@@ -786,11 +901,9 @@
     // the note is not blocking: step 2 opens regardless, the note sits above it
     $("petSection").classList.remove("hidden");
     if(scroll) $("petSection").scrollIntoView({behavior:"smooth", block:"start"});
-    if(s.id === "meet"){
-      $("visitHelp").textContent = "A meet and greet is one 30 minute time. Tap a day, then tap the time that works.";
-    } else {
-      $("visitHelp").textContent = "Every walk and visit is 30 minutes. Tap a day, then tap every time you want. You can add times across as many days as you need.";
-    }
+    applyServicePath();
+    setVisitMode(visitMode);
+    refreshVisitStep();
   }
   $("mgSwap").onclick = function(){
     pickService(SERVICES[0], true);
@@ -872,7 +985,7 @@
     var extraPets = Math.max(0, totalPetCount() - 1);
     var medsOn = !!$("petMeds").value.trim();
     var perVisit = selSvc.price + extraPets*EXTRA_PET_FEE + (medsOn ? MED_FEE : 0) + travel.fee;
-    var visits = totalPicks();
+    var visits = totalVisits();
     return {
       free:false, base:selSvc.price,
       extraPets:extraPets, extraPetFee:extraPets*EXTRA_PET_FEE,
@@ -1021,23 +1134,57 @@
     pet.meds = $("petMeds").value.trim();
     updateTravel();
     $("visitSection").classList.remove("hidden");
-    renderDayStrip();
+    applyServicePath();
+    buildRangeControls();
+    refreshVisitStep();
     loadDaysOff().then(function(){
-      renderDayStrip();
-      if(daysOff[viewDay]) renderSlots();
+      refreshVisitStep();
+      if(!isCountPath() && daysOff[viewDay]) renderSlots();
     });
     $("visitSection").scrollIntoView({behavior:"smooth", block:"start"});
   };
 
-  // ----- visit builder (7.3) -----
-  function pickCount(day){
-    return picks[day] ? Object.keys(picks[day]).length : 0;
-  }
+  // ----- visit builder -----
+  // Two paths, chosen by the service. A meet and greet is a real appointment, so it
+  // keeps the exact 30 minute picker. Walks and visits ask which days and how many
+  // visits each day, and Megan fits the clock times around her route.
+  function isCountPath(){ return !!selSvc && selSvc.id !== "meet"; }
+  function pickCount(day){ return picks[day] ? Object.keys(picks[day]).length : 0; }
   function totalPicks(){
     var t = 0;
     Object.keys(picks).forEach(function(d){ t += pickCount(d); });
     return t;
   }
+  function selectedDays(){
+    return Object.keys(selDays).filter(function(d){ return selDays[d]; }).sort();
+  }
+  function totalVisits(){
+    return isCountPath() ? selectedDays().length * (visitsPerDay || 0) : totalPicks();
+  }
+  function visitsReady(){
+    if(!selSvc) return false;
+    if(isCountPath()) return selectedDays().length > 0 && !!visitsPerDay && totalVisits() <= MAX_VISITS;
+    return sortedPicks().length > 0;
+  }
+  function sortedPicks(){
+    var out = [];
+    Object.keys(picks).sort().forEach(function(d){
+      Object.keys(picks[d]).map(Number).filter(function(x){ return !isNaN(x); })
+        .sort(function(a, b){ return a - b; })
+        .forEach(function(m){ out.push({day:d, slot:m}); });
+    });
+    return out;
+  }
+  // exactly what goes to the database
+  function buildVisits(){
+    if(isCountPath()){
+      return selectedDays().map(function(d){
+        return {day:d, count:visitsPerDay, pref:dayPrefChoice};
+      });
+    }
+    return sortedPicks();
+  }
+
   function fetchTaken(day){
     if(takenCache[day]) return Promise.resolve(takenCache[day]);
     return rpc("get_taken_slots", {p_day: day}).then(function(list){
@@ -1052,7 +1199,8 @@
   }
   function loadDaysOff(){
     var iso0 = todayISO();
-    return rpc("get_days_off", {p_from: iso0, p_to: addDaysISO(iso0, 13)}).then(function(rows){
+    // cover the whole bookable window, which both day strips and the range picker use
+    return rpc("get_days_off", {p_from: iso0, p_to: maxDayISO()}).then(function(rows){
       daysOff = {};
       (rows || []).forEach(function(r){
         var v = (r !== null && typeof r === "object") ? (r.day != null ? r.day : r.get_days_off) : r;
@@ -1060,31 +1208,32 @@
       });
     }).catch(function(){ daysOff = {}; });
   }
+  function dayButton(iso, isSel, badge){
+    var b = document.createElement("button");
+    var off = !!daysOff[iso];
+    b.type = "button";
+    b.className = "day" + (isSel ? " sel" : "") + (off ? " full" : "");
+    b.innerHTML = '<div class="dw">' + (off ? "Off" : dayRelLabel(iso)) + '</div>' +
+                  '<div class="dn">' + dayDateLabel(iso) + '</div>' +
+                  (badge ? '<span class="cnt">' + badge + '</span>' : '');
+    if(off){ b.disabled = true; b.title = "Megan is off this day"; }
+    return b;
+  }
+
+  // ----- meet and greet path: one exact time -----
   function renderDayStrip(){
     var g = $("dayGrid"); g.innerHTML = "";
-    var iso0 = todayISO();
-    for(var i = 0; i < 14; i++){
+    var iso0 = todayISO(), n = windowDays();
+    for(var i = 0; i < n; i++){
       (function(iso){
-        var b = document.createElement("button");
-        var isSel = viewDay === iso;
-        var off = !!daysOff[iso];
-        b.className = "day" + (isSel ? " sel" : "") + (off ? " full" : "");
-        var cnt = pickCount(iso);
-        b.innerHTML = '<div class="dw">'+(off ? "Off" : dayRelLabel(iso))+'</div><div class="dn">'+dayDateLabel(iso)+'</div>' +
-                      (cnt ? '<span class="cnt">'+cnt+'</span>' : '');
-        if(off){
-          b.disabled = true;
-          b.title = "Megan is off this day";
-        } else {
-          b.onclick = function(){ viewDay = iso; renderDayStrip(); renderSlots(); };
-        }
+        var b = dayButton(iso, viewDay === iso, pickCount(iso));
+        if(!daysOff[iso]) b.onclick = function(){ viewDay = iso; renderDayStrip(); renderSlots(); };
         g.appendChild(b);
       })(addDaysISO(iso0, i));
     }
     if(!viewDay){
-      // start on the first day that is not marked off
       viewDay = iso0;
-      for(var j = 0; j < 14; j++){
+      for(var j = 0; j < n; j++){
         var cand = addDaysISO(iso0, j);
         if(!daysOff[cand]){ viewDay = cand; break; }
       }
@@ -1094,6 +1243,7 @@
   function renderSlots(){
     var grid = $("slotGrid"); grid.innerHTML = "";
     var day = viewDay;
+    if(!day) return;
     if(daysOff[day]){
       grid.innerHTML = '<div class="loading" style="grid-column:1/-1;">Megan is off this day. Try another day.</div>';
       return;
@@ -1107,6 +1257,7 @@
       var any = false;
       for(var m = 420; m <= 1140; m += 30){
         var b = document.createElement("button");
+        b.type = "button";
         b.className = "slot";
         b.textContent = fmtSlot(m);
         var gone = taken[m] || (day === today && m <= nowMin);
@@ -1114,11 +1265,8 @@
           b.disabled = true;
         } else {
           any = true;
-          var mine = picks[day] && picks[day][m];
-          if(mine) b.classList.add("sel");
-          (function(mv, bt){
-            bt.onclick = function(){ toggleSlot(day, mv, bt); };
-          })(m, b);
+          if(picks[day] && picks[day][m]) b.classList.add("sel");
+          (function(mv, bt){ bt.onclick = function(){ toggleSlot(day, mv, bt); }; })(m, b);
         }
         grid.appendChild(b);
       }
@@ -1128,33 +1276,19 @@
     });
   }
   function toggleSlot(day, m, btn){
-    picks[day] = picks[day] || {};
-    if(picks[day][m]){
+    if(picks[day] && picks[day][m]){
       delete picks[day][m];
       if(pickCount(day) === 0) delete picks[day];
       btn.classList.remove("sel");
     } else {
-      if(selSvc && selSvc.id === "meet" && totalPicks() >= 1){
-        // one visit only: replace the existing pick
-        picks = {};
-        Array.prototype.forEach.call($("slotGrid").children, function(c){ c.classList.remove("sel"); });
-        picks[day] = {};
-      }
-      if(totalPicks() >= 14){ return; }
+      // a meet and greet is a single visit, so a new tap replaces the old one
+      picks = {};
+      Array.prototype.forEach.call($("slotGrid").children, function(c){ c.classList.remove("sel"); });
+      picks[day] = {};
       picks[day][m] = true;
       btn.classList.add("sel");
     }
-    renderBasket();
-    renderDayStrip();
-  }
-  function sortedPicks(){
-    var out = [];
-    Object.keys(picks).sort().forEach(function(d){
-      Object.keys(picks[d]).map(Number).sort(function(a,b){return a-b;}).forEach(function(m){
-        out.push({day:d, slot:m});
-      });
-    });
-    return out;
+    refreshVisitStep();
   }
   function renderBasket(){
     var list = sortedPicks();
@@ -1163,41 +1297,215 @@
     list.forEach(function(p){
       var c = document.createElement("span");
       c.className = "chip";
-      c.innerHTML = escapeHtml(fmtFull(p.day) + " at " + fmtSlot(p.slot)) + ' <button aria-label="Remove">&times;</button>';
+      c.innerHTML = escapeHtml(pickLabel(p)) + ' <button aria-label="Remove">&times;</button>';
       c.querySelector("button").onclick = function(){
         delete picks[p.day][p.slot];
         if(pickCount(p.day) === 0) delete picks[p.day];
-        renderBasket(); renderDayStrip();
+        refreshVisitStep();
         if(p.day === viewDay) renderSlots();
       };
       chips.appendChild(c);
     });
-    $("visitNextBtn").disabled = list.length === 0;
+  }
+
+  // ----- walks and visits path: days, then how many each day -----
+  function renderCountDays(){
+    var g = $("dayGridCount"); g.innerHTML = "";
+    var iso0 = todayISO(), n = windowDays();
+    for(var i = 0; i < n; i++){
+      (function(iso){
+        var b = dayButton(iso, !!selDays[iso], 0);
+        if(!daysOff[iso]){
+          b.title = "Tap to add or remove this day";
+          b.onclick = function(){ toggleCountDay(iso); };
+        }
+        g.appendChild(b);
+      })(addDaysISO(iso0, i));
+    }
+  }
+  function toggleCountDay(iso){
+    if(selDays[iso]) delete selDays[iso]; else selDays[iso] = true;
+    refreshVisitStep();
+  }
+  function renderCountPills(){
+    var g = $("countPills"); g.innerHTML = "";
+    [1, 2, 3, 4].forEach(function(n){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (visitsPerDay === n ? " sel" : "");
+      b.textContent = n;
+      b.onclick = function(){ visitsPerDay = n; refreshVisitStep(); };
+      g.appendChild(b);
+    });
+  }
+  function renderPrefPills(){
+    var g = $("prefPills"); g.innerHTML = "";
+    PREFS.forEach(function(o){
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "pill" + (dayPrefChoice === o.id ? " sel" : "");
+      b.textContent = o.label;
+      b.onclick = function(){ dayPrefChoice = o.id; refreshVisitStep(); };
+      g.appendChild(b);
+    });
+  }
+  function countSummaryText(){
+    var days = selectedDays(), n = days.length, per = visitsPerDay || 0;
+    if(!n) return {msg:"No days picked yet. Tap the days you want above.", warn:false};
+    if(!per) return {msg:n + (n === 1 ? " day picked." : " days picked.") +
+                          " Now choose how many visits each day.", warn:false};
+    var total = n * per;
+    if(total > MAX_VISITS){
+      return {msg:"That is " + total + " visits, more than the " + MAX_VISITS +
+                  " one request can hold.",
+              sub:"Take off a few days, drop the visits a day, or send a second request.",
+              warn:true};
+    }
+    var sub = (n > 1 ? fmtShort(days[0]) + " to " + fmtShort(days[n-1]) : fmtShort(days[0]));
+    if(dayPrefChoice !== "anytime") sub += ", " + prefShort(dayPrefChoice) + " if her route allows";
+    return {msg:n + " day" + (n === 1 ? "" : "s") + ", " + per + " visit" + (per === 1 ? "" : "s") +
+                " a day, " + total + " visit" + (total === 1 ? "" : "s") + " in total",
+            sub:sub, warn:false};
+  }
+  function renderCountSummary(){
+    var box = $("countSummary");
+    var s = countSummaryText();
+    box.classList.toggle("warn", !!s.warn);
+    box.innerHTML = escapeHtml(s.msg) + (s.sub ? '<span class="sub">' + escapeHtml(s.sub) + '</span>' : "");
+    var n = selectedDays().length;
+    $("daysNote").textContent = n ?
+      (n + (n === 1 ? " day picked." : " days picked.")) : "No days picked yet.";
+  }
+
+  // ----- the run of days helper, now purely a day selector -----
+  function setVisitMode(m){
+    visitMode = m;
+    Array.prototype.forEach.call(document.querySelectorAll("#modeSwitch .modebtn"), function(x){
+      x.classList.toggle("sel", x.getAttribute("data-mode") === m);
+    });
+    $("singleMode").classList.toggle("hidden", m !== "single");
+    $("rangeMode").classList.toggle("hidden", m !== "range");
+    if(m === "range") refreshRangePreview();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#modeSwitch .modebtn"), function(b){
+    b.onclick = function(){ setVisitMode(b.getAttribute("data-mode")); };
+  });
+  function buildRangeControls(){
+    var a = $("rangeStart"), b = $("rangeEnd");
+    if(a.options.length) return;
+    var iso0 = todayISO(), n = windowDays();
+    for(var i = 0; i < n; i++){
+      (function(iso){
+        [a, b].forEach(function(sel){
+          var o = document.createElement("option");
+          o.value = iso; o.textContent = fmtShort(iso);
+          sel.appendChild(o);
+        });
+      })(addDaysISO(iso0, i));
+    }
+    a.selectedIndex = 0;
+    b.selectedIndex = Math.min(6, n - 1);
+  }
+  // every day from first to last, minus the days Megan marked off
+  function rangeInfo(){
+    var a = $("rangeStart").value, b = $("rangeEnd").value;
+    if(!a || !b) return null;
+    if(b < a) return {bad:"That last day comes before the first day."};
+    var days = [], skipped = 0, iso = a, guard = 0, cap = windowDays() + 2;
+    while(iso <= b && guard++ <= cap){
+      if(daysOff[iso]) skipped++; else days.push(iso);
+      iso = addDaysISO(iso, 1);
+    }
+    var adding = days.filter(function(d){ return !selDays[d]; }).length;
+    return {days:days, skipped:skipped, first:a, last:b, adding:adding};
+  }
+  function refreshRangePreview(){
+    var box = $("rangePreview"), btn = $("rangeAddBtn");
+    var info = rangeInfo();
+    function stop(msg){ box.textContent = msg; box.classList.add("warn"); btn.disabled = true; }
+    box.classList.remove("warn");
+    if(!info) return stop("Pick a first and last day.");
+    if(info.bad) return stop(info.bad);
+    if(!info.days.length) return stop("Megan is off every day in that range. Try different days.");
+    var n = info.days.length;
+    var extra = "";
+    if(info.skipped){
+      extra += '<span class="sub">' + info.skipped + (info.skipped === 1 ? " day is" : " days are") +
+               ' skipped, Megan is off.</span>';
+    }
+    if(info.adding === 0) extra += '<span class="sub">Those days are all picked already.</span>';
+    box.innerHTML = escapeHtml(n + " day" + (n === 1 ? "" : "s") + ": " +
+        fmtShort(info.first) + " to " + fmtShort(info.last)) + extra;
+    btn.disabled = info.adding === 0;
+  }
+  $("rangeAddBtn").onclick = function(){
+    var info = rangeInfo();
+    if(!info || info.bad || !info.days.length) return;
+    var added = info.adding;
+    info.days.forEach(function(d){ selDays[d] = true; });
+    refreshVisitStep();
+    var box = $("rangePreview");
+    box.classList.remove("warn");
+    box.textContent = added + " day" + (added === 1 ? "" : "s") + " added to your days.";
+    $("rangeAddBtn").disabled = true;
+  };
+  $("rangeStart").addEventListener("change", function(){
+    if($("rangeEnd").value < $("rangeStart").value) $("rangeEnd").value = $("rangeStart").value;
+    refreshRangePreview();
+  });
+  $("rangeEnd").addEventListener("change", refreshRangePreview);
+
+  // ----- keeping step 3 in step with the chosen service -----
+  function applyServicePath(){
+    var counts = isCountPath();
+    $("countPath").classList.toggle("hidden", !counts);
+    $("exactPath").classList.toggle("hidden", counts);
+    $("step3Title").textContent = counts ? "Pick your days" : "Pick your day and time";
+  }
+  function refreshVisitStep(){
+    if(isCountPath()){
+      renderCountDays(); renderCountPills(); renderPrefPills(); renderCountSummary();
+      if(visitMode === "range") refreshRangePreview();
+    } else {
+      renderDayStrip(); renderBasket();
+    }
     updatePriceEstimate();
+    $("visitNextBtn").disabled = !visitsReady();
     validateDetails();
   }
+
   $("visitNextBtn").onclick = function(){
     $("detailSection").classList.remove("hidden");
     renderSummary();
     prefillFromProfile();
     $("detailSection").scrollIntoView({behavior:"smooth", block:"start"});
   };
+  // the lines describing the visits, used in the review step and on the receipt
+  function visitSummaryLines(){
+    if(isCountPath()){
+      var days = selectedDays(), n = days.length, per = visitsPerDay || 0;
+      var out = [n + " day" + (n === 1 ? "" : "s") + ", " + per + " visit" + (per === 1 ? "" : "s") +
+                 " a day, " + (n * per) + " visits in total"];
+      out.push(n > 1 ? (fmtShort(days[0]) + " to " + fmtShort(days[n - 1])) : fmtShort(days[0]));
+      if(dayPrefChoice !== "anytime") out.push("Best time of day: " + prefShort(dayPrefChoice));
+      out.push("Megan will confirm her arrival windows with you.");
+      return out;
+    }
+    return sortedPicks().map(pickLabel);
+  }
   function renderSummary(){
-    var list = sortedPicks();
-    var lines = list.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
     var petTxt = petSummaryText();
     $("formSummary").innerHTML =
       "<b>" + escapeHtml(selSvc.name) + "</b> for " + escapeHtml(petTxt || "your pet") +
-      "<br>" + lines.map(escapeHtml).join("<br>");
+      "<br>" + visitSummaryLines().map(escapeHtml).join("<br>");
     updatePriceEstimate();
   }
-
   // ----- details + submit -----
   function validateDetails(){
     var name = $("fName").value.trim();
     var ok = name.length >= 2 && validEmail($("fEmail").value.trim()) && validPhone($("fPhone").value.trim())
              && $("fStreet").value.trim().length >= 3 && $("fCity").value.trim().length >= 2;
-    $("bookBtn").disabled = !(selSvc && sortedPicks().length >= 1 && ok);
+    $("bookBtn").disabled = !(visitsReady() && ok);
   }
   $("fNote").addEventListener("input", function(){
     $("noteCount").textContent = $("fNote").value.length;
@@ -1208,7 +1516,8 @@
     var btn = $("bookBtn");
     btn.disabled = true; btn.textContent = "Sending...";
     $("bookErr").style.display = "none";
-    var visits = sortedPicks();
+    var visits = buildVisits();
+    var summaryLines = visitSummaryLines();
     var ptf = petTypeFields();
     var noteText = $("fNote").value.trim();
     var petLine = totalPetCount() > 1 ? ("Pets: " + petSummaryText() + ".") : "";
@@ -1231,10 +1540,9 @@
       p_city: $("fCity").value.trim()
     }).then(function(rows){
       var b = rows[0];
-      var lines = visits.map(function(p){ return fmtFull(p.day) + " at " + fmtSlot(p.slot); });
       $("confirmDetails").innerHTML =
         "<b>Service</b> &nbsp;" + escapeHtml(b.service) + "<br>" +
-        "<b>Times</b> &nbsp;&nbsp;&nbsp;" + lines.map(escapeHtml).join("<br><span style='opacity:0'>_</span>") + "<br>" +
+        "<b>Visits</b> &nbsp;&nbsp;" + summaryLines.map(escapeHtml).join("<br><span style='opacity:0'>_</span>") + "<br>" +
         "<b>Ref</b> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;#" + escapeHtml(b.ref);
       $("bookingFlow").classList.add("hidden");
       $("heroSection").classList.add("hidden");
@@ -1254,19 +1562,21 @@
       var m = $("bookErr"); m.style.display = "block";
       var msg = err.message || "";
       if(/slot taken/i.test(msg)){
-        m.textContent = "One of your times was just taken by someone else. It has been refreshed, pick a replacement.";
-        takenCache = {}; renderSlots();
+        m.textContent = "That time was just taken by someone else. Times have been refreshed, pick another.";
+        takenCache = {}; if(!isCountPath()) renderSlots();
       } else if(/slot unavailable/i.test(msg)){
-        m.textContent = "Megan is no longer available at one of your times. Times have been refreshed, pick a replacement.";
-        takenCache = {}; renderSlots();
+        m.textContent = "Megan is no longer available at that time. Times have been refreshed, pick another.";
+        takenCache = {}; if(!isCountPath()) renderSlots();
       } else if(/day unavailable/i.test(msg)){
         m.textContent = "Megan just marked one of your days as off. Those days are now greyed out, pick a replacement.";
         loadDaysOff().then(function(){
-          sortedPicks().forEach(function(p){
-            if(daysOff[p.day]){ delete picks[p.day]; }
-          });
-          renderBasket(); renderDayStrip(); renderSlots();
+          Object.keys(selDays).forEach(function(d){ if(daysOff[d]) delete selDays[d]; });
+          sortedPicks().forEach(function(p){ if(daysOff[p.day]) delete picks[p.day]; });
+          refreshVisitStep();
+          if(!isCountPath()) renderSlots();
         });
+      } else if(/too many visits/i.test(msg)){
+        m.textContent = "That is more than " + MAX_VISITS + " visits. Take off a few days or send a second request.";
       } else if(/rate limited/i.test(msg)){
         m.textContent = "Too many requests from this connection. Try again in an hour.";
       } else {
